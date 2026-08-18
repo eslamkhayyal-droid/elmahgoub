@@ -73,7 +73,8 @@ function HomePage() {
   const { data: products, isLoading } = useProducts();
 
   const currency = settings?.currency ?? "جنيه";
-  const hero = (settings?.hero_content ?? {}) as Record<string, string>;
+  const heroData = (settings?.hero_content ?? {}) as Record<string, string | undefined>;
+  const hero = (key: string) => heroData[key] ?? "";
   const stats = (settings?.stats ?? []) as { label: string; value: string }[];
 
   const bestSellers = (products ?? []).filter((p) => p.is_best_seller).slice(0, 8);
@@ -91,18 +92,18 @@ function HomePage() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
             <p className="eyebrow">منتجات ألبان مصرية</p>
             <h1 className="mt-3 text-3xl font-extrabold leading-[1.25] text-foreground sm:text-4xl lg:text-5xl">
-              {hero.headline || "جودة الألبان التي تثق بها"}
+              {hero("headline") || "جودة الألبان التي تثق بها"}
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-              {hero.subheadline ||
+              {hero("subheadline") ||
                 "منتجات ألبان وحلويات طازجة تُصنع يوميًا بخبرة مصرية أصيلة، من المزرعة إلى مائدتك."}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link to="/products">{hero.primary_cta || "تصفح المنتجات"}</Link>
+                <Link to="/products">{hero("primary_cta") || "تصفح المنتجات"}</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/contact">{hero.secondary_cta || "تواصل معنا"}</Link>
+                <Link to="/contact">{hero("secondary_cta") || "تواصل معنا"}</Link>
               </Button>
             </div>
 
@@ -122,9 +123,9 @@ function HomePage() {
 
           <div className="relative">
             <div className="overflow-hidden rounded-xl shadow-raised">
-              {hero.image_url ? (
+              {hero("image_url") ? (
                 <MediaImage
-                  src={hero.image_url}
+                  src={hero("image_url")}
                   alt="منتجات المحجوب للألبان"
                   className="aspect-[4/3] w-full object-cover"
                   eager
