@@ -1,24 +1,263 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Leaf, ShieldCheck, Truck } from "lucide-react";
+import { SiteShell } from "@/components/site/SiteShell";
+import { ProductCard } from "@/components/site/ProductCard";
+import { MediaImage } from "@/components/site/MediaImage";
+import { WhatsAppButton } from "@/components/site/WhatsApp";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useCategories, useProducts, useSettings } from "@/hooks/useSite";
+import heroImage from "@/assets/hero-dairy.jpg";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "المحجوب لمنتجات الألبان | زبادي وجبن وحلويات طازجة" },
+      {
+        name: "description",
+        content:
+          "المحجوب لمنتجات الألبان — زبادي، جبن، أرز بلبن، قشطة وحلويات طازجة بأوزان وأسعار متعددة. تصفح المنتجات واطلب عبر واتساب.",
+      },
+      { property: "og:title", content: "المحجوب لمنتجات الألبان" },
+      {
+        property: "og:description",
+        content: "منتجات ألبان وحلويات طازجة تُصنع يوميًا بخبرة مصرية أصيلة.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function SectionHeading({
+  eyebrow,
+  title,
+  action,
+}: {
+  eyebrow: string;
+  title: string;
+  action?: { to: string; label: string };
+}) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="mb-7 flex items-end justify-between gap-4">
+      <div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h2 className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
+      </div>
+      {action && (
+        <Button asChild variant="ghost" className="hidden gap-1 text-primary sm:inline-flex">
+          <Link to={action.to}>
+            {action.label}
+            <ArrowLeft className="size-4" />
+          </Link>
+        </Button>
+      )}
     </div>
+  );
+}
+
+function ProductGrid({ items, currency }: { items: any[]; currency: string }) {
+  return (
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {items.map((p) => (
+        <ProductCard key={p.id} product={p} currency={currency} />
+      ))}
+    </div>
+  );
+}
+
+function HomePage() {
+  const { data: settings } = useSettings();
+  const { data: categories } = useCategories();
+  const { data: products, isLoading } = useProducts();
+
+  const currency = settings?.currency ?? "جنيه";
+  const heroData = (settings?.hero_content ?? {}) as Record<string, string | undefined>;
+  const hero = (key: string) => heroData[key] ?? "";
+  const stats = (settings?.stats ?? []) as { label: string; value: string }[];
+
+  const bestSellers = (products ?? []).filter((p) => p.is_best_seller).slice(0, 8);
+  const newest = (products ?? []).filter((p) => p.is_new).slice(0, 4);
+  const featured = (products ?? []).filter((p) => p.is_featured).slice(0, 4);
+
+  const countByCategory = (categoryId: string) =>
+    (products ?? []).filter((p) => p.category_id === categoryId).length;
+
+  return (
+    <SiteShell>
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-cream">
+        <div className="container-page grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <p className="eyebrow">منتجات ألبان مصرية</p>
+            <h1 className="mt-3 text-3xl font-extrabold leading-[1.25] text-foreground sm:text-4xl lg:text-5xl">
+              {hero("headline") || "جودة الألبان التي تثق بها"}
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
+              {hero("subheadline") ||
+                "منتجات ألبان وحلويات طازجة تُصنع يوميًا بخبرة مصرية أصيلة، من المزرعة إلى مائدتك."}
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to="/products">{hero("primary_cta") || "تصفح المنتجات"}</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link to="/contact">{hero("secondary_cta") || "تواصل معنا"}</Link>
+              </Button>
+            </div>
+
+            <div className="mt-9 grid grid-cols-3 gap-4 border-t border-border pt-6 text-sm">
+              {[
+                { icon: Leaf, label: "طازج يوميًا" },
+                { icon: ShieldCheck, label: "جودة موثوقة" },
+                { icon: Truck, label: "توزيع للمحلات" },
+              ].map(({ icon: Icon, label }) => (
+                <div key={label} className="flex items-center gap-2 text-muted-foreground">
+                  <Icon className="size-4 shrink-0 text-primary" />
+                  <span className="text-xs font-semibold sm:text-sm">{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="overflow-hidden rounded-xl shadow-raised">
+              {hero("image_url") ? (
+                <MediaImage
+                  src={hero("image_url")}
+                  alt="منتجات المحجوب للألبان"
+                  className="aspect-[4/3] w-full object-cover"
+                  eager
+                />
+              ) : (
+                <img
+                  src={heroImage}
+                  alt="تشكيلة من منتجات الألبان الطازجة: زبادي وجبن وقشطة وأرز بلبن"
+                  width={1600}
+                  height={1200}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {stats.length > 0 && (
+        <section className="border-y border-border bg-background">
+          <div className="container-page grid grid-cols-2 gap-6 py-8 sm:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="text-center">
+                <p className="text-2xl font-extrabold text-primary">{s.value}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* CATEGORIES */}
+      <section className="container-page section-y">
+        <SectionHeading
+          eyebrow="تصفح حسب القسم"
+          title="أقسام منتجاتنا"
+          action={{ to: "/categories", label: "كل الأقسام" }}
+        />
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {(categories ?? []).map((c) => (
+            <Link
+              key={c.id}
+              to="/products"
+              search={{ category: c.slug }}
+              className="group overflow-hidden surface-card transition-shadow hover:shadow-raised"
+            >
+              <MediaImage
+                src={c.image_url}
+                alt={c.name}
+                className="aspect-[5/3] w-full object-cover"
+              />
+              <div className="p-4">
+                <h3 className="text-base font-bold text-foreground">{c.name}</h3>
+                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                  {c.description}
+                </p>
+                <p className="mt-2 text-xs font-semibold text-primary">
+                  {countByCategory(c.id)} منتج
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* BEST SELLERS */}
+      <section className="bg-cream">
+        <div className="container-page section-y">
+          <SectionHeading
+            eyebrow="اختيارات عملائنا"
+            title="الأكثر مبيعًا"
+            action={{ to: "/best-sellers", label: "عرض الكل" }}
+          />
+          {isLoading ? (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-72 w-full rounded-lg" />
+              ))}
+            </div>
+          ) : bestSellers.length ? (
+            <ProductGrid items={bestSellers} currency={currency} />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              لم يتم تحديد منتجات كأكثر مبيعًا بعد — يمكن ضبط ذلك من لوحة التحكم.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* NEW */}
+      {newest.length > 0 && (
+        <section className="container-page section-y">
+          <SectionHeading
+            eyebrow="أحدث الإضافات"
+            title="وصل حديثًا"
+            action={{ to: "/products", label: "كل المنتجات" }}
+          />
+          <ProductGrid items={newest} currency={currency} />
+        </section>
+      )}
+
+      {/* FEATURED */}
+      {featured.length > 0 && (
+        <section className="bg-cream">
+          <div className="container-page section-y">
+            <SectionHeading eyebrow="مختارات" title="منتجات مميزة" />
+            <ProductGrid items={featured} currency={currency} />
+          </div>
+        </section>
+      )}
+
+      {/* CTA */}
+      <section className="container-page section-y">
+        <div className="rounded-xl bg-primary px-6 py-12 text-center text-primary-foreground">
+          <h2 className="text-2xl font-bold sm:text-3xl">هل تحتاج عرض سعر للجملة؟</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
+            نخدم المحلات والمطاعم والموزعين في مختلف المحافظات. أرسل طلبك وسنعاود
+            التواصل معك.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" variant="secondary">
+              <Link to="/contact">طلب عرض سعر</Link>
+            </Button>
+            <WhatsAppButton
+              size="lg"
+              variant="outline"
+              className="bg-transparent text-primary-foreground"
+              message="مرحبًا، أود الحصول على عرض سعر لمنتجاتكم."
+            />
+          </div>
+        </div>
+      </section>
+    </SiteShell>
   );
 }
