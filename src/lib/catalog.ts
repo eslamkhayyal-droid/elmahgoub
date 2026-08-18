@@ -76,7 +76,11 @@ export type EventType =
 
 export async function trackEvent(
   event_type: EventType,
-  payload: { product_id?: string | null; variant_id?: string | null; category_id?: string | null } = {},
+  payload: {
+    product_id?: string | null;
+    variant_id?: string | null;
+    category_id?: string | null;
+  } = {},
 ) {
   try {
     await supabase.from("analytics_events").insert({ event_type, ...payload });
