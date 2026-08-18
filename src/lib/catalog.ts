@@ -77,9 +77,9 @@ export type EventType =
 export async function trackEvent(
   event_type: EventType,
   payload: {
-    product_id?: string | null;
-    variant_id?: string | null;
-    category_id?: string | null;
+    product_id?: string | null | undefined;
+    variant_id?: string | null | undefined;
+    category_id?: string | null | undefined;
   } = {},
 ) {
   try {
