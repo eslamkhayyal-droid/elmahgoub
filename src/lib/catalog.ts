@@ -83,7 +83,12 @@ export async function trackEvent(
   } = {},
 ) {
   try {
-    await supabase.from("analytics_events").insert({ event_type, ...payload });
+    await supabase.from("analytics_events").insert({
+      event_type,
+      product_id: payload.product_id ?? null,
+      variant_id: payload.variant_id ?? null,
+      category_id: payload.category_id ?? null,
+    });
   } catch {
     /* analytics must never break the UI */
   }
