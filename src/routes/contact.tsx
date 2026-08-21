@@ -62,7 +62,7 @@ function ContactPage() {
     try {
       await submitInquiry(
         {
-          name,
+          customer_name: name,
           phone,
           email: String(fd.get("email") ?? "") || null,
           governorate: governorate || null,
