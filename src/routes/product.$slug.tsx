@@ -92,7 +92,7 @@ function ProductPage() {
   }
 
   const images = product.product_images ?? [];
-  const [cover, setCover] = [images[0]?.image_url ?? null, undefined as never];
+  const cover = images[0]?.image_url ?? null;
   const discount = selected ? discountPercent(selected) : 0;
 
   const message = `مرحبًا، أود الاستفسار عن: ${product.name}${
