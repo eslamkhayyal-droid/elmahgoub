@@ -18,12 +18,12 @@ import { useCategories, useProducts, useSettings } from "@/hooks/useSite";
 import { productAvailability, publicVariants, startingPrice } from "@/lib/pricing";
 
 type Search = {
-  q?: string;
-  category?: string;
-  availability?: string;
-  badge?: string;
-  sort?: string;
-  max?: number;
+  q?: string | undefined;
+  category?: string | undefined;
+  availability?: string | undefined;
+  badge?: string | undefined;
+  sort?: string | undefined;
+  max?: number | undefined;
 };
 
 export const Route = createFileRoute("/products")({
