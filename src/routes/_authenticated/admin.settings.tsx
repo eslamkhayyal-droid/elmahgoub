@@ -161,18 +161,18 @@ function AdminSettings() {
             onChange={(e) => set({ working_hours: e.target.value })}
           />
         </Field>
-        <Field label="رابط الشعار">
-          <Input
-            dir="ltr"
+        <Field label="شعار الشركة">
+          <ImagePicker
             value={form.logo_url}
-            onChange={(e) => set({ logo_url: e.target.value })}
+            onChange={(v) => set({ logo_url: v })}
+            hint="ارفع صورة الشعار (PNG بخلفية شفافة يفضّل) أو الصق رابطًا."
           />
         </Field>
-        <Field label="رابط الأيقونة">
-          <Input
-            dir="ltr"
+        <Field label="أيقونة الموقع (Favicon)">
+          <ImagePicker
             value={form.favicon_url}
-            onChange={(e) => set({ favicon_url: e.target.value })}
+            onChange={(v) => set({ favicon_url: v })}
+            hint="صورة مربعة صغيرة تظهر في تبويب المتصفح."
           />
         </Field>
         <Field label="نبذة عنّا" className="md:col-span-2">
