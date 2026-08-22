@@ -1,0 +1,218 @@
+import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Save } from "lucide-react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { useSettings } from "@/hooks/useSite";
+import { saveSettings } from "@/lib/admin";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+
+export const Route = createFileRoute("/_authenticated/admin/settings")({
+  head: () => ({
+    meta: [
+      { title: "الإعدادات | لوحة تحكم المحجوب" },
+      { name: "description", content: "بيانات الشركة وطرق التواصل ومحتوى الموقع." },
+      { property: "og:title", content: "إعدادات الموقع" },
+      { property: "og:description", content: "تحديث بيانات التواصل والمحتوى العام." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AdminSettings,
+});
+
+type Form = {
+  id?: string;
+  company_name: string;
+  company_name_en: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  working_hours: string;
+  currency: string;
+  logo_url: string;
+  favicon_url: string;
+  about_content: string;
+  footer_text: string;
+  show_prices: boolean;
+};
+
+const EMPTY: Form = {
+  company_name: "",
+  company_name_en: "",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  address: "",
+  working_hours: "",
+  currency: "EGP",
+  logo_url: "",
+  favicon_url: "",
+  about_content: "",
+  footer_text: "",
+  show_prices: true,
+};
+
+function AdminSettings() {
+  const { data: settings } = useSettings();
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<Form>(EMPTY);
+
+  useEffect(() => {
+    if (!settings) return;
+    setForm({
+      id: settings.id,
+      company_name: settings.company_name ?? "",
+      company_name_en: settings.company_name_en ?? "",
+      phone: settings.phone ?? "",
+      whatsapp: settings.whatsapp ?? "",
+      email: settings.email ?? "",
+      address: settings.address ?? "",
+      working_hours: settings.working_hours ?? "",
+      currency: settings.currency ?? "EGP",
+      logo_url: settings.logo_url ?? "",
+      favicon_url: settings.favicon_url ?? "",
+      about_content: settings.about_content ?? "",
+      footer_text: settings.footer_text ?? "",
+      show_prices: settings.show_prices ?? true,
+    });
+  }, [settings]);
+
+  const save = useMutation({
+    mutationFn: async () =>
+      saveSettings({
+        ...(form.id ? { id: form.id } : {}),
+        company_name: form.company_name,
+        company_name_en: form.company_name_en,
+        phone: form.phone || null,
+        whatsapp: form.whatsapp || null,
+        email: form.email || null,
+        address: form.address || null,
+        working_hours: form.working_hours || null,
+        currency: form.currency,
+        logo_url: form.logo_url || null,
+        favicon_url: form.favicon_url || null,
+        about_content: form.about_content || null,
+        footer_text: form.footer_text || null,
+        show_prices: form.show_prices,
+      }),
+    onSuccess: () => {
+      toast.success("تم حفظ الإعدادات");
+      queryClient.invalidateQueries({ queryKey: ["site_settings"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const set = (values: Partial<Form>) => setForm((prev) => ({ ...prev, ...values }));
+
+  return (
+    <AdminShell
+      title="الإعدادات"
+      description="بيانات الشركة وطرق التواصل والمحتوى العام."
+      actions={
+        <Button onClick={() => save.mutate()} disabled={save.isPending}>
+          <Save className="size-4" />
+          حفظ
+        </Button>
+      }
+    >
+      <div className="grid gap-4 rounded-lg border border-border bg-card p-5 md:grid-cols-2">
+        <Field label="اسم الشركة">
+          <Input
+            value={form.company_name}
+            onChange={(e) => set({ company_name: e.target.value })}
+          />
+        </Field>
+        <Field label="الاسم بالإنجليزية">
+          <Input
+            dir="ltr"
+            value={form.company_name_en}
+            onChange={(e) => set({ company_name_en: e.target.value })}
+          />
+        </Field>
+        <Field label="الهاتف">
+          <Input dir="ltr" value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
+        </Field>
+        <Field label="واتساب">
+          <Input
+            dir="ltr"
+            value={form.whatsapp}
+            onChange={(e) => set({ whatsapp: e.target.value })}
+          />
+        </Field>
+        <Field label="البريد الإلكتروني">
+          <Input dir="ltr" value={form.email} onChange={(e) => set({ email: e.target.value })} />
+        </Field>
+        <Field label="العملة">
+          <Input value={form.currency} onChange={(e) => set({ currency: e.target.value })} />
+        </Field>
+        <Field label="العنوان">
+          <Input value={form.address} onChange={(e) => set({ address: e.target.value })} />
+        </Field>
+        <Field label="مواعيد العمل">
+          <Input
+            value={form.working_hours}
+            onChange={(e) => set({ working_hours: e.target.value })}
+          />
+        </Field>
+        <Field label="رابط الشعار">
+          <Input
+            dir="ltr"
+            value={form.logo_url}
+            onChange={(e) => set({ logo_url: e.target.value })}
+          />
+        </Field>
+        <Field label="رابط الأيقونة">
+          <Input
+            dir="ltr"
+            value={form.favicon_url}
+            onChange={(e) => set({ favicon_url: e.target.value })}
+          />
+        </Field>
+        <Field label="نبذة عنّا" className="md:col-span-2">
+          <Textarea
+            rows={5}
+            value={form.about_content}
+            onChange={(e) => set({ about_content: e.target.value })}
+          />
+        </Field>
+        <Field label="نص الفوتر" className="md:col-span-2">
+          <Textarea
+            rows={3}
+            value={form.footer_text}
+            onChange={(e) => set({ footer_text: e.target.value })}
+          />
+        </Field>
+        <div className="flex items-center gap-3 md:col-span-2">
+          <Switch
+            checked={form.show_prices}
+            onCheckedChange={(v) => set({ show_prices: v })}
+          />
+          <span className="text-sm text-muted-foreground">إظهار الأسعار للعملاء</span>
+        </div>
+      </div>
+    </AdminShell>
+  );
+}
+
+function Field({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`space-y-2 ${className ?? ""}`}>
+      <Label>{label}</Label>
+      {children}
+    </div>
+  );
+}
