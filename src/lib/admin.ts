@@ -18,12 +18,6 @@ export async function fetchIsAdmin(userId: string) {
   return (data ?? []).some((r) => r.role === "admin");
 }
 
-/** Grants admin to the current user only when no admin exists yet. */
-export async function claimAdmin() {
-  const { data, error } = await supabase.rpc("claim_admin");
-  if (error) throw error;
-  return Boolean(data);
-}
 
 /* -------------------------------- products -------------------------------- */
 
