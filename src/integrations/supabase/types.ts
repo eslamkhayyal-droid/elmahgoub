@@ -110,6 +110,8 @@ export type Database = {
           email: string | null
           governorate: string | null
           id: string
+          image_url: string | null
+          kind: string
           message: string | null
           phone: string
           status: string
@@ -123,6 +125,8 @@ export type Database = {
           email?: string | null
           governorate?: string | null
           id?: string
+          image_url?: string | null
+          kind?: string
           message?: string | null
           phone: string
           status?: string
@@ -136,6 +140,8 @@ export type Database = {
           email?: string | null
           governorate?: string | null
           id?: string
+          image_url?: string | null
+          kind?: string
           message?: string | null
           phone?: string
           status?: string
