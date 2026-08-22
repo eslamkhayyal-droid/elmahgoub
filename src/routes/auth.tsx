@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Loader2, LogIn } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { claimAdmin } from "@/lib/admin";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,11 +40,6 @@ function AuthPage() {
   }, [navigate]);
 
   async function afterAuth() {
-    try {
-      await claimAdmin();
-    } catch {
-      /* ignore — an admin already exists */
-    }
     navigate({ to: "/admin", replace: true });
   }
 
