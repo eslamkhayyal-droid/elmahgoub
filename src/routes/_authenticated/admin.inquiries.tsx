@@ -140,6 +140,8 @@ function AdminInquiries() {
                 <p className="mt-3 whitespace-pre-line text-sm text-foreground">{q.message}</p>
               ) : null}
 
+              {q.image_url ? <InquiryImage path={q.image_url} /> : null}
+
               {q.inquiry_items?.length ? (
                 <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
                   {q.inquiry_items.map((item) => (
