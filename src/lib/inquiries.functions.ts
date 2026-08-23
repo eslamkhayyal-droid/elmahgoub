@@ -1,0 +1,64 @@
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import type { Database } from "@/integrations/supabase/types";
+
+const itemSchema = z.object({
+  product_id: z.string().uuid().nullable().optional(),
+  variant_id: z.string().uuid().nullable().optional(),
+  product_label: z.string().max(300).nullable().optional(),
+  quantity: z.number().int().min(1).max(9999).default(1),
+});
+
+const payloadSchema = z.object({
+  customer_name: z.string().min(1).max(200),
+  phone: z.string().min(1).max(50),
+  kind: z.string().max(50).default("استفسار"),
+  email: z.string().max(200).nullable().optional(),
+  governorate: z.string().max(100).nullable().optional(),
+  message: z.string().max(5000).nullable().optional(),
+  image_url: z.string().max(500).nullable().optional(),
+  items: z.array(itemSchema).max(50).default([]),
+});
+
+export const submitInquiryFn = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => payloadSchema.parse(data))
+  .handler(async ({ data }) => {
+    const supabase = createClient<Database>(
+      process.env["SUPABASE_URL"]!,
+      process.env["SUPABASE_PUBLISHABLE_KEY"]!,
+      { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
+    );
+
+    const { items, ...values } = data;
+
+    const { data: inserted, error } = await supabase
+      .from("inquiries")
+      .insert({
+        customer_name: values.customer_name,
+        phone: values.phone,
+        kind: values.kind,
+        email: values.email ?? null,
+        governorate: values.governorate ?? null,
+        message: values.message ?? null,
+        image_url: values.image_url ?? null,
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+
+    if (items.length) {
+      const { error: itemsError } = await supabase.from("inquiry_items").insert(
+        items.map((i) => ({
+          inquiry_id: inserted.id,
+          product_id: i.product_id ?? null,
+          variant_id: i.variant_id ?? null,
+          product_label: i.product_label ?? null,
+          quantity: i.quantity ?? 1,
+        })),
+      );
+      if (itemsError) throw new Error(itemsError.message);
+    }
+
+    return { id: inserted.id };
+  });
