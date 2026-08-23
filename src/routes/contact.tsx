@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2, Phone, MapPin, Mail } from "lucide-react";
+import { Loader2, Phone, MapPin, Mail, Upload, Trash2 } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
+import { MediaImage } from "@/components/site/MediaImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { GOVERNORATES } from "@/lib/pricing";
-import { submitInquiry } from "@/lib/admin";
+import { submitInquiry, uploadMedia } from "@/lib/admin";
 import { useSettings } from "@/hooks/useSite";
 
 type Search = { product?: string | undefined };
@@ -26,27 +27,55 @@ export const Route = createFileRoute("/contact")({
   }),
   head: () => ({
     meta: [
-      { title: "تواصل معنا | المحجوب لمنتجات الألبان" },
+      { title: "استفسارات وشكاوى | المحجوب لمنتجات الألبان" },
       {
         name: "description",
         content:
-          "اطلب عرض سعر أو تواصل مع فريق المحجوب لمنتجات الألبان للاستفسار عن المنتجات والتوزيع.",
+          "أرسل استفسارك أو شكواك لفريق المحجوب لمنتجات الألبان مع إمكانية إرفاق صورة للمشكلة.",
       },
-      { property: "og:title", content: "تواصل مع المحجوب لمنتجات الألبان" },
+      { property: "og:title", content: "استفسارات وشكاوى | المحجوب لمنتجات الألبان" },
       {
         property: "og:description",
-        content: "نموذج طلب عرض سعر وبيانات التواصل المباشر مع فريق المبيعات.",
+        content: "نموذج استفسار أو شكوى مع إرفاق صورة وبيانات التواصل المباشر.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ContactPage,
 });
+
+const KINDS = [
+  { value: "استفسار", label: "استفسار" },
+  { value: "شكوى", label: "شكوى" },
+];
 
 function ContactPage() {
   const search = Route.useSearch();
   const { data: settings } = useSettings();
   const [busy, setBusy] = useState(false);
   const [governorate, setGovernorate] = useState("");
+  const [kind, setKind] = useState("استفسار");
+  const [imagePath, setImagePath] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function onPickImage(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const path = await uploadMedia(file, "complaints");
+      setImagePath(path);
+      toast.success("تم رفع الصورة");
+    } catch (err) {
+      toast.error("تعذّر رفع الصورة", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -64,17 +93,21 @@ function ContactPage() {
         {
           customer_name: name,
           phone,
+          kind,
+          image_url: imagePath,
           email: String(fd.get("email") ?? "") || null,
           governorate: governorate || null,
           message: String(fd.get("message") ?? "") || null,
         },
-        search.product
-          ? [{ product_label: search.product, quantity: 1 }]
-          : [],
+        search.product ? [{ product_label: search.product, quantity: 1 }] : [],
       );
-      toast.success("تم إرسال طلبك", { description: "سنتواصل معك في أقرب وقت." });
+      toast.success(kind === "شكوى" ? "تم إرسال شكواك" : "تم إرسال استفسارك", {
+        description: "سنتواصل معك في أقرب وقت.",
+      });
       form.reset();
       setGovernorate("");
+      setImagePath(null);
+      setKind("استفسار");
     } catch (err) {
       toast.error("تعذّر إرسال الطلب", {
         description: err instanceof Error ? err.message : undefined,
@@ -89,9 +122,9 @@ function ContactPage() {
       <div className="border-b border-border bg-cream">
         <div className="container-page py-8">
           <p className="eyebrow">تواصل</p>
-          <h1 className="mt-1 text-3xl font-bold text-foreground">تواصل معنا</h1>
+          <h1 className="mt-1 text-3xl font-bold text-foreground">استفسارات وشكاوى</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            املأ البيانات وسيتواصل معك فريق المبيعات لتزويدك بعرض السعر المناسب.
+            اكتب استفسارك أو شكواك، ويمكنك إرفاق صورة توضح المشكلة وسيتواصل معك فريقنا.
           </p>
         </div>
       </div>
@@ -106,6 +139,22 @@ function ContactPage() {
               بخصوص المنتج: <span className="font-semibold">{search.product}</span>
             </p>
           ) : null}
+
+          <div className="space-y-1.5">
+            <Label>نوع الرسالة</Label>
+            <Select value={kind} onValueChange={setKind}>
+              <SelectTrigger className="sm:w-56">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {KINDS.map((k) => (
+                  <SelectItem key={k.value} value={k.value}>
+                    {k.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -138,13 +187,61 @@ function ContactPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="message">رسالتك</Label>
+            <Label htmlFor="message">
+              {kind === "شكوى" ? "تفاصيل الشكوى" : "رسالتك"}
+            </Label>
             <Textarea id="message" name="message" rows={5} />
           </div>
 
-          <Button type="submit" disabled={busy}>
+          <div className="space-y-2">
+            <Label>صورة توضح المشكلة (اختياري)</Label>
+            <div className="flex items-center gap-3">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => onPickImage(e.target.files?.[0])}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+              >
+                {uploading ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Upload className="size-4" />
+                )}
+                رفع صورة
+              </Button>
+              {imagePath ? (
+                <>
+                  <div className="size-16 overflow-hidden rounded-md border border-border">
+                    <MediaImage
+                      src={imagePath}
+                      alt="صورة المشكلة"
+                      className="size-full object-cover"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="حذف الصورة"
+                    onClick={() => setImagePath(null)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          </div>
+
+          <Button type="submit" disabled={busy || uploading}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-            إرسال الطلب
+            إرسال
           </Button>
         </form>
 

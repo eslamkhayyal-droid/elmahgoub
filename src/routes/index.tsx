@@ -240,20 +240,20 @@ function HomePage() {
       {/* CTA */}
       <section className="container-page section-y">
         <div className="rounded-xl bg-primary px-6 py-12 text-center text-primary-foreground">
-          <h2 className="text-2xl font-bold sm:text-3xl">هل تحتاج عرض سعر للجملة؟</h2>
+          <h2 className="text-2xl font-bold sm:text-3xl">عندك استفسار أو شكوى؟</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
-            نخدم المحلات والمطاعم والموزعين في مختلف المحافظات. أرسل طلبك وسنعاود
-            التواصل معك.
+            فريق خدمة العملاء جاهز للرد على استفساراتك ومعالجة أي شكوى، ويمكنك إرفاق
+            صورة توضح المشكلة.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" variant="secondary">
-              <Link to="/contact">طلب عرض سعر</Link>
+              <Link to="/contact">استفسار أو شكوى</Link>
             </Button>
             <WhatsAppButton
               size="lg"
               variant="outline"
               className="bg-transparent text-primary-foreground"
-              message="مرحبًا، أود الحصول على عرض سعر لمنتجاتكم."
+              message="مرحبًا، لدي استفسار بخصوص منتجاتكم."
             />
           </div>
         </div>

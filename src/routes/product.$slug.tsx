@@ -198,7 +198,7 @@ function ProductPage() {
                 />
                 <Button asChild variant="outline">
                   <Link to="/contact" search={{ product: product.slug }}>
-                    طلب عرض سعر
+                    استفسار أو شكوى
                   </Link>
                 </Button>
               </div>

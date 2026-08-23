@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Phone, MessageCircle, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { MediaImage, useMediaUrl } from "@/components/site/MediaImage";
+import { Badge } from "@/components/ui/badge";
 import { deleteInquiry, fetchInquiries, updateInquiryStatus } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,10 +18,10 @@ import {
 export const Route = createFileRoute("/_authenticated/admin/inquiries")({
   head: () => ({
     meta: [
-      { title: "الاستفسارات | لوحة تحكم المحجوب" },
-      { name: "description", content: "متابعة طلبات عروض الأسعار الواردة من العملاء." },
-      { property: "og:title", content: "الاستفسارات" },
-      { property: "og:description", content: "إدارة طلبات العملاء ومتابعتها." },
+      { title: "الاستفسارات والشكاوى | لوحة تحكم المحجوب" },
+      { name: "description", content: "متابعة استفسارات وشكاوى العملاء الواردة." },
+      { property: "og:title", content: "الاستفسارات والشكاوى" },
+      { property: "og:description", content: "إدارة استفسارات وشكاوى العملاء ومتابعتها." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -27,9 +29,9 @@ export const Route = createFileRoute("/_authenticated/admin/inquiries")({
 });
 
 const STATUSES = [
-  { value: "new", label: "جديد" },
-  { value: "in_progress", label: "تمت المتابعة" },
-  { value: "closed", label: "مغلق" },
+  { value: "جديد", label: "جديد" },
+  { value: "تمت المتابعة", label: "تمت المتابعة" },
+  { value: "مغلق", label: "مغلق" },
 ];
 
 function AdminInquiries() {
@@ -62,7 +64,10 @@ function AdminInquiries() {
   });
 
   return (
-    <AdminShell title="الاستفسارات" description="طلبات عروض الأسعار الواردة من العملاء.">
+      <AdminShell
+      title="الاستفسارات والشكاوى"
+      description="استفسارات وشكاوى العملاء الواردة من الموقع."
+    >
       {isLoading ? (
         <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : !inquiries?.length ? (
@@ -75,7 +80,12 @@ function AdminInquiries() {
             <div key={q.id} className="rounded-lg border border-border bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-bold text-foreground">{q.customer_name}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="font-bold text-foreground">{q.customer_name}</p>
+                    <Badge variant={q.kind === "شكوى" ? "destructive" : "secondary"}>
+                      {q.kind ?? "استفسار"}
+                    </Badge>
+                  </div>
                   <p className="text-sm text-muted-foreground" dir="ltr">
                     {q.phone}
                     {q.email ? ` · ${q.email}` : ""}
@@ -132,6 +142,8 @@ function AdminInquiries() {
                 <p className="mt-3 whitespace-pre-line text-sm text-foreground">{q.message}</p>
               ) : null}
 
+              {q.image_url ? <InquiryImage path={q.image_url} /> : null}
+
               {q.inquiry_items?.length ? (
                 <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
                   {q.inquiry_items.map((item) => (
@@ -150,5 +162,20 @@ function AdminInquiries() {
         </div>
       )}
     </AdminShell>
+  );
+}
+
+function InquiryImage({ path }: { path: string }) {
+  const { data: url } = useMediaUrl(path);
+  return (
+    <a
+      href={url ?? undefined}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-3 block size-28 overflow-hidden rounded-md border border-border"
+      aria-label="فتح صورة المشكلة"
+    >
+      <MediaImage src={path} alt="صورة المشكلة" className="size-full object-cover" />
+    </a>
   );
 }
