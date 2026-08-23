@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Phone, MessageCircle, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { MediaImage, useMediaUrl } from "@/components/site/MediaImage";
+import { Badge } from "@/components/ui/badge";
 import { deleteInquiry, fetchInquiries, updateInquiryStatus } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import {
@@ -160,5 +162,20 @@ function AdminInquiries() {
         </div>
       )}
     </AdminShell>
+  );
+}
+
+function InquiryImage({ path }: { path: string }) {
+  const { data: url } = useMediaUrl(path);
+  return (
+    <a
+      href={url ?? undefined}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-3 block size-28 overflow-hidden rounded-md border border-border"
+      aria-label="فتح صورة المشكلة"
+    >
+      <MediaImage src={path} alt="صورة المشكلة" className="size-full object-cover" />
+    </a>
   );
 }
