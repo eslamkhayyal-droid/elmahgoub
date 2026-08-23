@@ -16,10 +16,10 @@ import {
 export const Route = createFileRoute("/_authenticated/admin/inquiries")({
   head: () => ({
     meta: [
-      { title: "الاستفسارات | لوحة تحكم المحجوب" },
-      { name: "description", content: "متابعة طلبات عروض الأسعار الواردة من العملاء." },
-      { property: "og:title", content: "الاستفسارات" },
-      { property: "og:description", content: "إدارة طلبات العملاء ومتابعتها." },
+      { title: "الاستفسارات والشكاوى | لوحة تحكم المحجوب" },
+      { name: "description", content: "متابعة استفسارات وشكاوى العملاء الواردة." },
+      { property: "og:title", content: "الاستفسارات والشكاوى" },
+      { property: "og:description", content: "إدارة استفسارات وشكاوى العملاء ومتابعتها." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -27,9 +27,9 @@ export const Route = createFileRoute("/_authenticated/admin/inquiries")({
 });
 
 const STATUSES = [
-  { value: "new", label: "جديد" },
-  { value: "in_progress", label: "تمت المتابعة" },
-  { value: "closed", label: "مغلق" },
+  { value: "جديد", label: "جديد" },
+  { value: "تمت المتابعة", label: "تمت المتابعة" },
+  { value: "مغلق", label: "مغلق" },
 ];
 
 function AdminInquiries() {
