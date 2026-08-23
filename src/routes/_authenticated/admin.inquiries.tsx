@@ -62,7 +62,10 @@ function AdminInquiries() {
   });
 
   return (
-    <AdminShell title="الاستفسارات" description="طلبات عروض الأسعار الواردة من العملاء.">
+      <AdminShell
+      title="الاستفسارات والشكاوى"
+      description="استفسارات وشكاوى العملاء الواردة من الموقع."
+    >
       {isLoading ? (
         <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : !inquiries?.length ? (
