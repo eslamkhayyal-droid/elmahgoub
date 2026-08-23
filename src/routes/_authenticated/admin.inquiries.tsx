@@ -78,7 +78,12 @@ function AdminInquiries() {
             <div key={q.id} className="rounded-lg border border-border bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-bold text-foreground">{q.customer_name}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="font-bold text-foreground">{q.customer_name}</p>
+                    <Badge variant={q.kind === "شكوى" ? "destructive" : "secondary"}>
+                      {q.kind ?? "استفسار"}
+                    </Badge>
+                  </div>
                   <p className="text-sm text-muted-foreground" dir="ltr">
                     {q.phone}
                     {q.email ? ` · ${q.email}` : ""}
