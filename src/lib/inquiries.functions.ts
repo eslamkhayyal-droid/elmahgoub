@@ -25,7 +25,7 @@ export const submitInquiryFn = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => payloadSchema.parse(data))
   .handler(async ({ data }) => {
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-    console.log("[inquiry] key prefix:", key?.slice(0, 14), "len", key?.length);
+    
     const supabase = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
       auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
       global: {
