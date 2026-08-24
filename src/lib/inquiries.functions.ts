@@ -42,25 +42,26 @@ export const submitInquiryFn = createServerFn({ method: "POST" })
 
     const { items, ...values } = data;
 
-    const { data: inserted, error } = await supabase
-      .from("inquiries")
-      .insert({
-        customer_name: values.customer_name,
-        phone: values.phone,
-        kind: values.kind,
-        email: values.email ?? null,
-        governorate: values.governorate ?? null,
-        message: values.message ?? null,
-        image_url: values.image_url ?? null,
-      })
-      .select("id")
-      .single();
+    // Guests can insert but not read inquiries, so we generate the id here and
+    // avoid RETURNING (which would require a SELECT policy).
+    const inquiryId = crypto.randomUUID();
+
+    const { error } = await supabase.from("inquiries").insert({
+      id: inquiryId,
+      customer_name: values.customer_name,
+      phone: values.phone,
+      kind: values.kind,
+      email: values.email ?? null,
+      governorate: values.governorate ?? null,
+      message: values.message ?? null,
+      image_url: values.image_url ?? null,
+    });
     if (error) throw new Error(error.message);
 
     if (items.length) {
       const { error: itemsError } = await supabase.from("inquiry_items").insert(
         items.map((i) => ({
-          inquiry_id: inserted.id,
+          inquiry_id: inquiryId,
           product_id: i.product_id ?? null,
           variant_id: i.variant_id ?? null,
           product_label: i.product_label ?? null,
@@ -70,5 +71,5 @@ export const submitInquiryFn = createServerFn({ method: "POST" })
       if (itemsError) throw new Error(itemsError.message);
     }
 
-    return { id: inserted.id };
+    return { id: inquiryId };
   });
