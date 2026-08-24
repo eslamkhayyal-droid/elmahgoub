@@ -24,7 +24,7 @@ const payloadSchema = z.object({
 export const submitInquiryFn = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => payloadSchema.parse(data))
   .handler(async ({ data }) => {
-    console.log("[inquiry] handler start");
+    
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
     
     const supabase = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
