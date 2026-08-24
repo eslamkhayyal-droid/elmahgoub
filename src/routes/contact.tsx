@@ -16,7 +16,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { GOVERNORATES } from "@/lib/pricing";
-import { submitInquiry, uploadMedia } from "@/lib/admin";
+import { uploadMedia } from "@/lib/admin";
+import { submitInquiryFn } from "@/lib/inquiries.functions";
+import { useServerFn } from "@tanstack/react-start";
 import { useSettings } from "@/hooks/useSite";
 
 type Search = { product?: string | undefined };
