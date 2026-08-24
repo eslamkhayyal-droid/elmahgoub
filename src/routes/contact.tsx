@@ -16,7 +16,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { GOVERNORATES } from "@/lib/pricing";
-import { submitInquiry, uploadMedia } from "@/lib/admin";
+import { uploadMedia } from "@/lib/admin";
+import { submitInquiryFn } from "@/lib/inquiries.functions";
+import { useServerFn } from "@tanstack/react-start";
 import { useSettings } from "@/hooks/useSite";
 
 type Search = { product?: string | undefined };
@@ -59,6 +61,7 @@ function ContactPage() {
   const [imagePath, setImagePath] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const sendInquiry = useServerFn(submitInquiryFn);
 
   async function onPickImage(file: File | undefined) {
     if (!file) return;
@@ -89,8 +92,8 @@ function ContactPage() {
     }
     setBusy(true);
     try {
-      await submitInquiry(
-        {
+      await sendInquiry({
+        data: {
           customer_name: name,
           phone,
           kind,
@@ -98,9 +101,11 @@ function ContactPage() {
           email: String(fd.get("email") ?? "") || null,
           governorate: governorate || null,
           message: String(fd.get("message") ?? "") || null,
+          items: search.product
+            ? [{ product_label: search.product, quantity: 1 }]
+            : [],
         },
-        search.product ? [{ product_label: search.product, quantity: 1 }] : [],
-      );
+      });
       toast.success(kind === "شكوى" ? "تم إرسال شكواك" : "تم إرسال استفسارك", {
         description: "سنتواصل معك في أقرب وقت.",
       });
