@@ -61,6 +61,7 @@ function ContactPage() {
   const [imagePath, setImagePath] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const sendInquiry = useServerFn(submitInquiryFn);
 
   async function onPickImage(file: File | undefined) {
     if (!file) return;
