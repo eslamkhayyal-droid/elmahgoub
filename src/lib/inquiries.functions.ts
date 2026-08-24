@@ -36,7 +36,6 @@ export const submitInquiryFn = createServerFn({ method: "POST" })
             h.delete("Authorization");
           }
           h.set("apikey", key);
-          console.log("[inquiry] req", String((input as Request).url ?? input), init?.method, JSON.stringify([...h.entries()].map(([k2, v]) => [k2, k2.toLowerCase().includes("auth") ? v.slice(0, 20) : v])), typeof init?.body === "string" ? init.body : "");
           return fetch(input, { ...init, headers: h });
         },
       },
