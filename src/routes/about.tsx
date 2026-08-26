@@ -55,14 +55,22 @@ function AboutPage() {
             <Link to="/products">تصفح المنتجات</Link>
           </Button>
         </div>
-        <img
-          src={heroImage}
-          alt="منتجات ألبان طازجة"
-          width={1600}
-          height={1200}
-          loading="lazy"
-          className="aspect-[4/3] w-full rounded-xl object-cover shadow-soft"
-        />
+        {heroImageUrl ? (
+          <MediaImage
+            src={heroImageUrl}
+            alt="منتجات ألبان طازجة"
+            className="aspect-[4/3] w-full rounded-xl object-cover shadow-soft"
+          />
+        ) : (
+          <img
+            src={heroImage}
+            alt="منتجات ألبان طازجة"
+            width={1600}
+            height={1200}
+            loading="lazy"
+            className="aspect-[4/3] w-full rounded-xl object-cover shadow-soft"
+          />
+        )}
       </section>
 
       <section className="bg-cream">
