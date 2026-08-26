@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, Search, Phone, Mail, MapPin, Clock, X } from "lucide-react";
+import { Menu, Search, Phone, Mail, MapPin, Clock, X, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
@@ -158,8 +158,8 @@ function Footer() {
 
   return (
     <footer className="mt-16 border-t border-border bg-cream">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-3">
-        <div className="space-y-3">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-4">
+        <div className="space-y-3 md:col-span-1">
           <Brand />
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
             {s?.about_content ?? ""}
@@ -229,6 +229,19 @@ function Footer() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-foreground">تطبيق Android</h3>
+          <p className="text-sm text-muted-foreground">
+            حمّل تطبيق المحجوب للألبان وتابع أحدث العروض والمنتجات.
+          </p>
+          <Button asChild size="sm" variant="outline" className="gap-2">
+            <Link to="/app">
+              <Download className="size-4" />
+              حمّل التطبيق
+            </Link>
+          </Button>
         </div>
       </div>
       <div className="border-t border-border/70">
