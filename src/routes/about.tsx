@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Leaf, ShieldCheck, Factory, HeartHandshake } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
+import { MediaImage } from "@/components/site/MediaImage";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/hooks/useSite";
 import heroImage from "@/assets/hero-dairy.jpg";
