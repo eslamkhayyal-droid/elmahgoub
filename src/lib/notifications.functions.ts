@@ -37,7 +37,7 @@ function createPublicClient() {
 /* Register/update a push token from the Android app                  */
 /* ------------------------------------------------------------------ */
 export const registerPushTokenFn = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => tokenSchema.parse(data))
+  .validator((data: unknown) => tokenSchema.parse(data))
   .handler(async ({ data }) => {
     const supabase = createPublicClient();
 
@@ -62,7 +62,7 @@ export const registerPushTokenFn = createServerFn({ method: "POST" })
 /* ------------------------------------------------------------------ */
 export const sendNotificationFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => sendSchema.parse(data))
+  .validator((data: unknown) => sendSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
