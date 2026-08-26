@@ -22,7 +22,7 @@ const payloadSchema = z.object({
 });
 
 export const submitInquiryFn = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => payloadSchema.parse(data))
+  .validator((data: unknown) => payloadSchema.parse(data))
   .handler(async ({ data }) => {
     
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
