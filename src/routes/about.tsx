@@ -34,6 +34,8 @@ const VALUES = [
 
 function AboutPage() {
   const { data: settings } = useSettings();
+  const heroImageUrl =
+    ((settings?.hero_content ?? {}) as Record<string, string | undefined>)["image_url"] ?? "";
 
   return (
     <SiteShell>
