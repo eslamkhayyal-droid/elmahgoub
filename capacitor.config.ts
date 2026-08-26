@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "com.elmahgoub.dairy",
   appName: "المحجوب لمنتجات الألبان",
-  webDir: "dist",
+  webDir: "dist/client",
   server: {
     androidScheme: "https",
   },
