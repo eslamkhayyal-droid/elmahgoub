@@ -38,9 +38,14 @@
 بعد إضافة `google-services.json`:
 
 ```bash
-# مزامنة الموقع مع مشروع Android وفتحه في Android Studio
+# مزامنة الموقع مع مشروع Android (توليد index.html ثم cap sync)
+bun run cap:sync
+
+# فتح مشروع Android في Android Studio
 bun run cap:android
 ```
+
+> يتطلب بناء APK تثبيت **Android Studio** و **JDK 17+** على جهازك. لا يمكن بناء APK داخل بيئة Lovable.
 
 ثم من Android Studio:
 
