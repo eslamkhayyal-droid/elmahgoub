@@ -42,6 +42,9 @@ type Form = {
   about_content: string;
   footer_text: string;
   show_prices: boolean;
+  hero_image_url: string;
+  hero_headline: string;
+  hero_subheadline: string;
 };
 
 const EMPTY: Form = {
@@ -58,7 +61,11 @@ const EMPTY: Form = {
   about_content: "",
   footer_text: "",
   show_prices: true,
+  hero_image_url: "",
+  hero_headline: "",
+  hero_subheadline: "",
 };
+
 
 function AdminSettings() {
   const { data: settings } = useSettings();
@@ -67,6 +74,7 @@ function AdminSettings() {
 
   useEffect(() => {
     if (!settings) return;
+    const heroData = (settings.hero_content ?? {}) as Record<string, string | undefined>;
     setForm({
       id: settings.id,
       company_name: settings.company_name ?? "",
@@ -82,12 +90,21 @@ function AdminSettings() {
       about_content: settings.about_content ?? "",
       footer_text: settings.footer_text ?? "",
       show_prices: settings.show_prices ?? true,
+      hero_image_url: heroData["image_url"] ?? "",
+      hero_headline: heroData["headline"] ?? "",
+      hero_subheadline: heroData["subheadline"] ?? "",
     });
   }, [settings]);
 
   const save = useMutation({
-    mutationFn: async () =>
-      saveSettings({
+    mutationFn: async () => {
+      const heroData = {
+        ...((settings?.hero_content ?? {}) as Record<string, unknown>),
+        image_url: form.hero_image_url || "",
+        headline: form.hero_headline || "",
+        subheadline: form.hero_subheadline || "",
+      };
+      return saveSettings({
         ...(form.id ? { id: form.id } : {}),
         company_name: form.company_name,
         company_name_en: form.company_name_en,
@@ -102,7 +119,10 @@ function AdminSettings() {
         about_content: form.about_content || null,
         footer_text: form.footer_text || null,
         show_prices: form.show_prices,
-      }),
+        hero_content: heroData,
+      });
+    },
+
     onSuccess: () => {
       toast.success("تم حفظ الإعدادات");
       queryClient.invalidateQueries({ queryKey: ["site_settings"] });
@@ -176,6 +196,26 @@ function AdminSettings() {
             hint="صورة مربعة صغيرة تظهر في تبويب المتصفح."
           />
         </Field>
+        <Field label="صورة الواجهة الرئيسية" className="md:col-span-2">
+          <ImagePicker
+            value={form.hero_image_url}
+            onChange={(v) => set({ hero_image_url: v })}
+            hint="الصورة الكبيرة أعلى الصفحة الرئيسية وصفحة من نحن (يفضّل 1600×1200)."
+          />
+        </Field>
+        <Field label="عنوان الواجهة">
+          <Input
+            value={form.hero_headline}
+            onChange={(e) => set({ hero_headline: e.target.value })}
+          />
+        </Field>
+        <Field label="وصف الواجهة">
+          <Input
+            value={form.hero_subheadline}
+            onChange={(e) => set({ hero_subheadline: e.target.value })}
+          />
+        </Field>
+
         <Field label="نبذة عنّا" className="md:col-span-2">
           <Textarea
             rows={5}
