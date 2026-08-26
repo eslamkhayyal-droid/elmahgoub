@@ -64,3 +64,34 @@ bun run cap:android
 - الإشعارات التسويقية تصل لكل الأجهزة المسجّلة، سواء كان المستخدم مسجّل الدخول أم لا.
 - قناة الإشعارات في Android تُسمّى `marketing` ووصفها "العروض والإشعارات".
 - لا ترفع ملف `google-services.json` أو `FIREBASE_SERVICE_ACCOUNT_JSON` إلى Git؛ كلاهما حساسان.
+
+## بناء APK تلقائيًا عبر GitHub Actions
+
+المشروع فيه workflow جاهز: `.github/workflows/android-apk.yml`
+
+### الأسرار المطلوبة (GitHub → Settings → Secrets and variables → Actions)
+
+| الاسم | مطلوب؟ | الوصف |
+|---|---|---|
+| `VITE_SUPABASE_URL` | نعم | نفس القيمة الموجودة في ملف `.env` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | نعم | نفس القيمة الموجودة في ملف `.env` |
+| `GOOGLE_SERVICES_JSON_BASE64` | للإشعارات | ناتج `base64 -i google-services.json` |
+| `KEYSTORE_BASE64` | للنسخة الموقّعة | ناتج `base64 -i release.keystore` |
+| `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` | للنسخة الموقّعة | بيانات مفتاح التوقيع |
+
+> بدون keystore سيتم بناء **debug APK** (يعمل للتجربة والتوزيع المباشر، لكن لا يصلح لـ Play Store).
+
+### إنشاء مفتاح توقيع (مرة واحدة)
+
+```bash
+keytool -genkey -v -keystore release.keystore -alias elmahgoub \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 -i release.keystore | pbcopy   # انسخ الناتج إلى KEYSTORE_BASE64
+```
+
+### التشغيل
+
+- يدويًا: تبويب **Actions** → *بناء تطبيق Android (APK)* → **Run workflow**.
+- أو بعمل tag: `git tag v1.0.0 && git push --tags` — سيُرفق الـ APK تلقائيًا بالـ Release.
+
+بعد انتهاء البناء، حمّل الملف من قسم **Artifacts** في صفحة الـ workflow، وارفعه على المتجر أو وزّعه مباشرة.
