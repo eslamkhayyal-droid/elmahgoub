@@ -212,7 +212,7 @@ async function sendFcmMessage({
   token: string;
   title: string;
   body: string;
-  link?: string;
+  link?: string | undefined;
 }) {
   type FcmMessage = {
     token: string;
