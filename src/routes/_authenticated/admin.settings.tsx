@@ -196,6 +196,26 @@ function AdminSettings() {
             hint="صورة مربعة صغيرة تظهر في تبويب المتصفح."
           />
         </Field>
+        <Field label="صورة الواجهة الرئيسية" className="md:col-span-2">
+          <ImagePicker
+            value={form.hero_image_url}
+            onChange={(v) => set({ hero_image_url: v })}
+            hint="الصورة الكبيرة أعلى الصفحة الرئيسية وصفحة من نحن (يفضّل 1600×1200)."
+          />
+        </Field>
+        <Field label="عنوان الواجهة">
+          <Input
+            value={form.hero_headline}
+            onChange={(e) => set({ hero_headline: e.target.value })}
+          />
+        </Field>
+        <Field label="وصف الواجهة">
+          <Input
+            value={form.hero_subheadline}
+            onChange={(e) => set({ hero_subheadline: e.target.value })}
+          />
+        </Field>
+
         <Field label="نبذة عنّا" className="md:col-span-2">
           <Textarea
             rows={5}
