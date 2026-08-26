@@ -214,30 +214,35 @@ async function sendFcmMessage({
   body: string;
   link?: string;
 }) {
-  const payload: Record<string, unknown> = {
-    message: {
-      token,
-      notification: { title, body },
-      android: {
-        priority: "high",
-        notification: {
-          sound: "default",
-          channel_id: "marketing",
-        },
+  type FcmMessage = {
+    token: string;
+    notification: { title: string; body: string };
+    data?: { link: string };
+    android: {
+      priority: "high";
+      notification: {
+        sound: "default";
+        channel_id: "marketing";
+        click_action?: string;
+      };
+    };
+  };
+
+  const message: FcmMessage = {
+    token,
+    notification: { title, body },
+    android: {
+      priority: "high",
+      notification: {
+        sound: "default",
+        channel_id: "marketing",
       },
     },
   };
 
   if (link) {
-    (payload.message as Record<string, unknown>).data = { link };
-    (payload.message as Record<string, unknown>).android = {
-      ...(payload.message as Record<string, unknown>).android,
-      notification: {
-        ...((payload.message as Record<string, unknown>).android as Record<string, unknown>)
-          .notification,
-        click_action: link,
-      },
-    };
+    message.data = { link };
+    message.android.notification.click_action = link;
   }
 
   const res = await fetch(
@@ -248,7 +253,7 @@ async function sendFcmMessage({
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ message }),
     },
   );
 
