@@ -40,11 +40,9 @@ function AppDownloadPage() {
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="gap-2">
-              <a href="/app/android.apk" download>
-                <Download className="size-5" />
-                تحميل APK
-              </a>
+            <Button size="lg" className="gap-2" disabled>
+              <Download className="size-5" />
+              التطبيق قيد التجهيز
             </Button>
             <Button asChild size="lg" variant="outline" className="gap-2">
               <Link to="/">
@@ -53,6 +51,12 @@ function AppDownloadPage() {
               </Link>
             </Button>
           </div>
+
+          <p className="mt-4 text-sm text-muted-foreground">
+            جارٍ تجهيز نسخة APK للتحميل المباشر. سيتم تفعيل زر التحميل هنا فور
+            رفع الملف.
+          </p>
+
 
           <div className="mt-12 grid gap-6 sm:grid-cols-3">
             {[
