@@ -42,6 +42,9 @@ type Form = {
   about_content: string;
   footer_text: string;
   show_prices: boolean;
+  hero_image_url: string;
+  hero_headline: string;
+  hero_subheadline: string;
 };
 
 const EMPTY: Form = {
@@ -58,7 +61,11 @@ const EMPTY: Form = {
   about_content: "",
   footer_text: "",
   show_prices: true,
+  hero_image_url: "",
+  hero_headline: "",
+  hero_subheadline: "",
 };
+
 
 function AdminSettings() {
   const { data: settings } = useSettings();
