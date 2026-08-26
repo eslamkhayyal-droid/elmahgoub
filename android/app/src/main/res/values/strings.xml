@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">المحجوب لمنتجات الألبان</string>
+    <string name="title_activity_main">المحجوب لمنتجات الألبان</string>
+    <string name="package_name">com.elmahgoub.dairy</string>
+    <string name="custom_url_scheme">com.elmahgoub.dairy</string>
+</resources>

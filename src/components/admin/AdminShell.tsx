@@ -9,6 +9,7 @@ import {
   Settings,
   LogOut,
   ExternalLink,
+  Bell,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ const NAV = [
   { to: "/admin/products", label: "المنتجات", icon: Boxes, exact: false },
   { to: "/admin/categories", label: "الأقسام", icon: LayoutGrid, exact: false },
   { to: "/admin/inquiries", label: "الاستفسارات", icon: MessageSquare, exact: false },
+  { to: "/admin/notifications", label: "الإشعارات", icon: Bell, exact: false },
   { to: "/admin/settings", label: "الإعدادات", icon: Settings, exact: false },
 ] as const;
 
