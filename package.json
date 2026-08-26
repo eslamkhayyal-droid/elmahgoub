@@ -10,8 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "cap:sync": "bun run build && cap sync",
-    "cap:android": "bun run cap:sync && cap open android"
+    "cap:sync": "bun run build && bunx cap sync",
+    "cap:android": "bun run cap:sync && bunx cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
