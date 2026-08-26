@@ -202,6 +202,39 @@ export type Database = {
           },
         ]
       }
+      notification_logs: {
+        Row: {
+          body: string
+          created_at: string
+          failed_count: number
+          id: string
+          link: string | null
+          sent_by: string | null
+          sent_count: number
+          title: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          failed_count?: number
+          id?: string
+          link?: string | null
+          sent_by?: string | null
+          sent_count?: number
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          failed_count?: number
+          id?: string
+          link?: string | null
+          sent_by?: string | null
+          sent_count?: number
+          title?: string
+        }
+        Relationships: []
+      }
       product_images: {
         Row: {
           alt_text: string | null
@@ -378,6 +411,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      push_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          language: string | null
+          last_seen_at: string
+          platform: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          language?: string | null
+          last_seen_at?: string
+          platform?: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          language?: string | null
+          last_seen_at?: string
+          platform?: string
+          token?: string
+        }
+        Relationships: []
       }
       site_settings: {
         Row: {
