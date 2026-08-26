@@ -74,6 +74,7 @@ function AdminSettings() {
 
   useEffect(() => {
     if (!settings) return;
+    const heroData = (settings.hero_content ?? {}) as Record<string, string | undefined>;
     setForm({
       id: settings.id,
       company_name: settings.company_name ?? "",
@@ -89,12 +90,21 @@ function AdminSettings() {
       about_content: settings.about_content ?? "",
       footer_text: settings.footer_text ?? "",
       show_prices: settings.show_prices ?? true,
+      hero_image_url: heroData["image_url"] ?? "",
+      hero_headline: heroData["headline"] ?? "",
+      hero_subheadline: heroData["subheadline"] ?? "",
     });
   }, [settings]);
 
   const save = useMutation({
-    mutationFn: async () =>
-      saveSettings({
+    mutationFn: async () => {
+      const heroData = {
+        ...((settings?.hero_content ?? {}) as Record<string, unknown>),
+        image_url: form.hero_image_url || "",
+        headline: form.hero_headline || "",
+        subheadline: form.hero_subheadline || "",
+      };
+      return saveSettings({
         ...(form.id ? { id: form.id } : {}),
         company_name: form.company_name,
         company_name_en: form.company_name_en,
@@ -109,7 +119,10 @@ function AdminSettings() {
         about_content: form.about_content || null,
         footer_text: form.footer_text || null,
         show_prices: form.show_prices,
-      }),
+        hero_content: heroData,
+      });
+    },
+
     onSuccess: () => {
       toast.success("تم حفظ الإعدادات");
       queryClient.invalidateQueries({ queryKey: ["site_settings"] });
