@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Phone, MessageCircle, Trash2 } from "lucide-react";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { MediaImage, useMediaUrl } from "@/components/site/MediaImage";
 import { Badge } from "@/components/ui/badge";

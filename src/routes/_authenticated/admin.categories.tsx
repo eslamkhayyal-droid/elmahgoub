@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Trash2, Plus, Save } from "lucide-react";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useCategories } from "@/hooks/useSite";
 import { deleteCategory, saveCategory } from "@/lib/admin";
@@ -147,6 +148,7 @@ function CategoryForm({
   onChange,
   onSave,
   onDelete,
+  deleteTitle,
   onCancel,
   saving,
 }: {
@@ -154,6 +156,7 @@ function CategoryForm({
   onChange: (values: Partial<Draft>) => void;
   onSave: () => void;
   onDelete?: () => void;
+  deleteTitle?: string;
   onCancel?: () => void;
   saving: boolean;
 }) {
@@ -205,10 +208,14 @@ function CategoryForm({
           </Button>
         ) : null}
         {onDelete ? (
-          <Button variant="outline" onClick={onDelete}>
+          <ConfirmButton
+            variant="outline"
+            title={deleteTitle ?? "حذف هذا القسم؟"}
+            onConfirm={onDelete}
+          >
             <Trash2 className="size-4" />
             حذف
-          </Button>
+          </ConfirmButton>
         ) : null}
         <Button onClick={onSave} disabled={saving || !draft.name || !draft.slug}>
           <Save className="size-4" />
