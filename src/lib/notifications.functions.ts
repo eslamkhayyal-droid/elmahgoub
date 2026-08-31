@@ -1,7 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const tokenSchema = z.object({
@@ -16,32 +14,15 @@ const sendSchema = z.object({
   link: z.string().max(500).optional(),
 });
 
-function createPublicClient() {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) {
-          h.delete("Authorization");
-        }
-        h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
-      },
-    },
-  });
-}
-
 /* ------------------------------------------------------------------ */
 /* Register/update a push token from the Android app                  */
 /* ------------------------------------------------------------------ */
 export const registerPushTokenFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => tokenSchema.parse(data))
   .handler(async ({ data }) => {
-    const supabase = createPublicClient();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from("push_tokens")
       .upsert(
         {
