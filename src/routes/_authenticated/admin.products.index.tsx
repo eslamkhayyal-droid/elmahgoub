@@ -120,7 +120,24 @@ function AdminProducts() {
                     {formatPrice(startingPrice(p), currency)}
                   </td>
                   <td className="p-3 text-muted-foreground">
-                    {AVAILABILITY_LABEL[productAvailability(p)]}
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={p.active}
+                        aria-label="ظاهر في الموقع"
+                        onCheckedChange={async (v) => {
+                          try {
+                            await updateProduct(p.id, { active: v });
+                            await refresh();
+                            toast.success(v ? "المنتج ظاهر للعملاء" : "تم إخفاء المنتج");
+                          } catch (err) {
+                            toast.error("تعذّر تغيير الحالة", {
+                              description: err instanceof Error ? err.message : undefined,
+                            });
+                          }
+                        }}
+                      />
+                      <span>{AVAILABILITY_LABEL[productAvailability(p)]}</span>
+                    </div>
                   </td>
                   <td className="p-3">
                     <div className="flex justify-end gap-1">
