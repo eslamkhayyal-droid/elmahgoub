@@ -535,6 +535,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      register_push_token: {
+        Args: { _language?: string; _platform?: string; _token: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "editor" | "user"
