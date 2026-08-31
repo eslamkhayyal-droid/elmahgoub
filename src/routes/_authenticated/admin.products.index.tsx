@@ -7,8 +7,10 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { useCategories, useProducts, useSettings } from "@/hooks/useSite";
-import { createProduct, deleteProduct, duplicateProduct } from "@/lib/admin";
+import { createProduct, deleteProduct, duplicateProduct, updateProduct } from "@/lib/admin";
 import {
   AVAILABILITY_LABEL,
   formatPrice,
