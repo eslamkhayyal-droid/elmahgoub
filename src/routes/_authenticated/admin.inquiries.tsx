@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Phone, MessageCircle, Trash2 } from "lucide-react";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { MediaImage, useMediaUrl } from "@/components/site/MediaImage";
 import { Badge } from "@/components/ui/badge";
@@ -125,16 +126,15 @@ function AdminInquiries() {
                       <MessageCircle className="size-4" />
                     </a>
                   </Button>
-                  <Button
+                  <ConfirmButton
                     variant="ghost"
                     size="icon"
                     aria-label="حذف"
-                    onClick={() => {
-                      if (confirm("حذف هذا الاستفسار؟")) remove.mutate(q.id);
-                    }}
+                    title="حذف هذا الاستفسار؟"
+                    onConfirm={() => remove.mutate(q.id)}
                   >
                     <Trash2 className="size-4" />
-                  </Button>
+                  </ConfirmButton>
                 </div>
               </div>
 

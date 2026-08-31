@@ -7,8 +7,10 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { useCategories, useProducts, useSettings } from "@/hooks/useSite";
-import { createProduct, deleteProduct, duplicateProduct } from "@/lib/admin";
+import { createProduct, deleteProduct, duplicateProduct, updateProduct } from "@/lib/admin";
 import {
   AVAILABILITY_LABEL,
   formatPrice,
@@ -120,7 +122,24 @@ function AdminProducts() {
                     {formatPrice(startingPrice(p), currency)}
                   </td>
                   <td className="p-3 text-muted-foreground">
-                    {AVAILABILITY_LABEL[productAvailability(p)]}
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={p.active}
+                        aria-label="ظاهر في الموقع"
+                        onCheckedChange={async (v) => {
+                          try {
+                            await updateProduct(p.id, { active: v });
+                            await refresh();
+                            toast.success(v ? "المنتج ظاهر للعملاء" : "تم إخفاء المنتج");
+                          } catch (err) {
+                            toast.error("تعذّر تغيير الحالة", {
+                              description: err instanceof Error ? err.message : undefined,
+                            });
+                          }
+                        }}
+                      />
+                      <span>{AVAILABILITY_LABEL[productAvailability(p)]}</span>
+                    </div>
                   </td>
                   <td className="p-3">
                     <div className="flex justify-end gap-1">
@@ -147,12 +166,13 @@ function AdminProducts() {
                       >
                         <Copy className="size-4" />
                       </Button>
-                      <Button
+                      <ConfirmButton
                         variant="ghost"
                         size="icon"
                         aria-label="حذف"
-                        onClick={async () => {
-                          if (!confirm(`حذف «${p.name}» نهائيًا؟`)) return;
+                        title={`حذف «${p.name}» نهائيًا؟`}
+                        description="سيتم حذف المنتج وكل أوزانه وصوره ولا يمكن التراجع."
+                        onConfirm={async () => {
                           try {
                             await deleteProduct(p.id);
                             await refresh();
@@ -165,7 +185,7 @@ function AdminProducts() {
                         }}
                       >
                         <Trash2 className="size-4 text-destructive" />
-                      </Button>
+                      </ConfirmButton>
                     </div>
                   </td>
                 </tr>
