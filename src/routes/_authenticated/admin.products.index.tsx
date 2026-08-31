@@ -147,12 +147,13 @@ function AdminProducts() {
                       >
                         <Copy className="size-4" />
                       </Button>
-                      <Button
+                      <ConfirmButton
                         variant="ghost"
                         size="icon"
                         aria-label="حذف"
-                        onClick={async () => {
-                          if (!confirm(`حذف «${p.name}» نهائيًا؟`)) return;
+                        title={`حذف «${p.name}» نهائيًا؟`}
+                        description="سيتم حذف المنتج وكل أوزانه وصوره ولا يمكن التراجع."
+                        onConfirm={async () => {
                           try {
                             await deleteProduct(p.id);
                             await refresh();
@@ -165,7 +166,7 @@ function AdminProducts() {
                         }}
                       >
                         <Trash2 className="size-4 text-destructive" />
-                      </Button>
+                      </ConfirmButton>
                     </div>
                   </td>
                 </tr>
