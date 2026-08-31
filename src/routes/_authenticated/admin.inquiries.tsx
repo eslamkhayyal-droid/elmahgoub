@@ -125,16 +125,15 @@ function AdminInquiries() {
                       <MessageCircle className="size-4" />
                     </a>
                   </Button>
-                  <Button
+                  <ConfirmButton
                     variant="ghost"
                     size="icon"
                     aria-label="حذف"
-                    onClick={() => {
-                      if (confirm("حذف هذا الاستفسار؟")) remove.mutate(q.id);
-                    }}
+                    title="حذف هذا الاستفسار؟"
+                    onConfirm={() => remove.mutate(q.id)}
                   >
                     <Trash2 className="size-4" />
-                  </Button>
+                  </ConfirmButton>
                 </div>
               </div>
 
