@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.register_push_token(text, text, text);
