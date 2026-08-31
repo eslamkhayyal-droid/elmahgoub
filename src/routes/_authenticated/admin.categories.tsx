@@ -132,9 +132,8 @@ function AdminCategories() {
             draft={rowDraft(c)}
             onChange={(v) => patch(c, v)}
             onSave={() => save.mutate(rowDraft(c))}
-            onDelete={() => {
-              if (confirm(`حذف القسم «${c.name}»؟`)) remove.mutate(c.id);
-            }}
+            onDelete={() => remove.mutate(c.id)}
+            deleteTitle={`حذف القسم «${c.name}»؟`}
             saving={save.isPending}
           />
         ))}
