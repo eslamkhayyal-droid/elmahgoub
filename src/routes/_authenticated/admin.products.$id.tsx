@@ -501,18 +501,18 @@ function VariantsSection({
                   >
                     افتراضي
                   </Button>
-                  <Button
+                  <ConfirmButton
                     variant="ghost"
                     size="icon"
                     aria-label="حذف الوزن"
-                    onClick={async () => {
-                      if (!confirm("حذف هذا الوزن؟")) return;
+                    title="حذف هذا الوزن؟"
+                    onConfirm={async () => {
                       await deleteVariant(v.id);
                       await onChange();
                     }}
                   >
                     <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  </ConfirmButton>
                 </div>
               </div>
             </div>
