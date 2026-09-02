@@ -7,6 +7,12 @@ type Tables = Database["public"]["Tables"];
 const PRODUCT_SELECT =
   "*, categories(id,name,slug), product_variants(*), product_images(*)";
 
+function assertChanged<T>(data: T | null, action: string): asserts data is T {
+  if (!data) {
+    throw new Error(`لم يتم ${action}. تأكد أنك داخل بحساب مدير ثم حاول مرة أخرى.`);
+  }
+}
+
 /* ---------------------------------- role --------------------------------- */
 
 export async function fetchIsAdmin(userId: string) {
@@ -42,13 +48,25 @@ export async function createProduct(values: Tables["products"]["Insert"]) {
 }
 
 export async function updateProduct(id: string, values: Tables["products"]["Update"]) {
-  const { error } = await supabase.from("products").update(values).eq("id", id);
+  const { data, error } = await supabase
+    .from("products")
+    .update(values)
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  assertChanged(data, "تعديل المنتج");
 }
 
 export async function deleteProduct(id: string) {
-  const { error } = await supabase.from("products").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("products")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  assertChanged(data, "حذف المنتج");
 }
 
 export async function duplicateProduct(product: FullProduct) {
@@ -101,8 +119,14 @@ export async function saveVariant(
 ) {
   if (values.id) {
     const { id, ...rest } = values;
-    const { error } = await supabase.from("product_variants").update(rest).eq("id", id);
+    const { data, error } = await supabase
+      .from("product_variants")
+      .update(rest)
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
     if (error) throw error;
+    assertChanged(data, "تعديل الوزن");
     return id;
   }
   const { data, error } = await supabase
@@ -115,21 +139,32 @@ export async function saveVariant(
 }
 
 export async function deleteVariant(id: string) {
-  const { error } = await supabase.from("product_variants").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("product_variants")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  assertChanged(data, "حذف الوزن");
 }
 
 export async function setDefaultVariant(productId: string, variantId: string) {
-  const { error: e1 } = await supabase
+  const { data: cleared, error: e1 } = await supabase
     .from("product_variants")
     .update({ is_default: false })
-    .eq("product_id", productId);
+    .eq("product_id", productId)
+    .select("id");
   if (e1) throw e1;
-  const { error: e2 } = await supabase
+  if (!cleared?.length) throw new Error("لم يتم تعديل الأوزان. تأكد أنك داخل بحساب مدير.");
+  const { data, error: e2 } = await supabase
     .from("product_variants")
     .update({ is_default: true })
-    .eq("id", variantId);
+    .eq("id", variantId)
+    .select("id")
+    .maybeSingle();
   if (e2) throw e2;
+  assertChanged(data, "تعيين الوزن الافتراضي");
 }
 
 export type VariantDraft = Partial<Variant> & { product_id: string };
@@ -158,8 +193,14 @@ export async function addProductImage(productId: string, imageUrl: string, isPri
 }
 
 export async function deleteProductImage(id: string) {
-  const { error } = await supabase.from("product_images").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("product_images")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  assertChanged(data, "حذف الصورة");
 }
 
 export async function setPrimaryImage(productId: string, imageId: string) {
@@ -168,11 +209,14 @@ export async function setPrimaryImage(productId: string, imageId: string) {
     .update({ is_primary: false })
     .eq("product_id", productId);
   if (e1) throw e1;
-  const { error: e2 } = await supabase
+  const { data, error: e2 } = await supabase
     .from("product_images")
     .update({ is_primary: true })
-    .eq("id", imageId);
+    .eq("id", imageId)
+    .select("id")
+    .maybeSingle();
   if (e2) throw e2;
+  assertChanged(data, "تعيين الصورة الرئيسية");
 }
 
 /* ------------------------------- categories ------------------------------- */
@@ -180,8 +224,14 @@ export async function setPrimaryImage(productId: string, imageId: string) {
 export async function saveCategory(values: Tables["categories"]["Insert"] & { id?: string }) {
   if (values.id) {
     const { id, ...rest } = values;
-    const { error } = await supabase.from("categories").update(rest).eq("id", id);
+    const { data, error } = await supabase
+      .from("categories")
+      .update(rest)
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
     if (error) throw error;
+    assertChanged(data, "تعديل القسم");
     return id;
   }
   const { data, error } = await supabase
@@ -194,8 +244,14 @@ export async function saveCategory(values: Tables["categories"]["Insert"] & { id
 }
 
 export async function deleteCategory(id: string) {
-  const { error } = await supabase.from("categories").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("categories")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  assertChanged(data, "حذف القسم");
 }
 
 export type { Category };
@@ -216,13 +272,25 @@ export async function fetchInquiries() {
 }
 
 export async function updateInquiryStatus(id: string, status: string) {
-  const { error } = await supabase.from("inquiries").update({ status }).eq("id", id);
+  const { data, error } = await supabase
+    .from("inquiries")
+    .update({ status })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  assertChanged(data, "تحديث حالة الطلب");
 }
 
 export async function deleteInquiry(id: string) {
-  const { error } = await supabase.from("inquiries").delete().eq("id", id);
+  const { data, error } = await supabase
+    .from("inquiries")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  assertChanged(data, "حذف الطلب");
 }
 
 export async function submitInquiry(
@@ -255,8 +323,14 @@ export async function submitInquiry(
 export async function saveSettings(values: Tables["site_settings"]["Update"] & { id?: string }) {
   if (values.id) {
     const { id, ...rest } = values;
-    const { error } = await supabase.from("site_settings").update(rest).eq("id", id);
+    const { data, error } = await supabase
+      .from("site_settings")
+      .update(rest)
+      .eq("id", id)
+      .select("id")
+      .maybeSingle();
     if (error) throw error;
+    assertChanged(data, "حفظ الإعدادات");
     return id;
   }
   const { data, error } = await supabase

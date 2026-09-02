@@ -321,25 +321,34 @@ function ProductEditor() {
                     size="icon"
                     aria-label="تعيين كصورة رئيسية"
                     onClick={async () => {
-                      await setPrimaryImage(id, img.id);
-                      await invalidate();
+                      try {
+                        await setPrimaryImage(id, img.id);
+                        await invalidate();
+                        toast.success("تم تعيين الصورة الرئيسية");
+                      } catch (err) {
+                        toast.error("تعذّر تغيير الصورة الرئيسية", {
+                          description: err instanceof Error ? err.message : undefined,
+                        });
+                      }
                     }}
                   >
                     <Star
                       className={`size-4 ${img.is_primary ? "fill-primary text-primary" : ""}`}
                     />
                   </Button>
-                  <Button
+                  <ConfirmButton
                     variant="ghost"
                     size="icon"
                     aria-label="حذف الصورة"
-                    onClick={async () => {
+                    title="حذف هذه الصورة؟"
+                    onConfirm={async () => {
                       await deleteProductImage(img.id);
                       await invalidate();
+                      toast.success("تم حذف الصورة");
                     }}
                   >
                     <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  </ConfirmButton>
                 </div>
               </div>
             ))}
@@ -496,8 +505,15 @@ function VariantsSection({
                     variant={v.is_default ? "default" : "outline"}
                     size="sm"
                     onClick={async () => {
-                      await setDefaultVariant(productId, v.id);
-                      await onChange();
+                       try {
+                         await setDefaultVariant(productId, v.id);
+                         await onChange();
+                         toast.success("تم تعيين الوزن الافتراضي");
+                       } catch (err) {
+                         toast.error("تعذّر تعيين الوزن الافتراضي", {
+                           description: err instanceof Error ? err.message : undefined,
+                         });
+                       }
                     }}
                   >
                     افتراضي
