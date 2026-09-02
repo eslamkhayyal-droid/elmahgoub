@@ -5,6 +5,7 @@ import { useCategories, useProducts } from "@/hooks/useSite";
 
 export const Route = createFileRoute("/categories")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.elmahgoubdairy.com/categories" }],
     meta: [
       { title: "أقسام المنتجات | المحجوب لمنتجات الألبان" },
       {
