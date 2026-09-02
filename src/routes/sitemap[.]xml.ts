@@ -16,10 +16,9 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const today = new Date().toISOString().slice(0, 10);
         const urls: string[] = STATIC_PATHS.map(
           (p) =>
-            `<url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${p.priority}</priority></url>`,
+            `<url><loc>${SITE}${p.path}</loc><changefreq>weekly</changefreq><priority>${p.priority}</priority></url>`,
         );
 
         try {
@@ -35,15 +34,16 @@ export const Route = createFileRoute("/sitemap.xml")({
             .eq("active", true);
           for (const p of data ?? []) {
             const lastmod = p.updated_at
-              ? new Date(p.updated_at as string).toISOString().slice(0, 10)
-              : today;
+              ? `<lastmod>${new Date(p.updated_at as string).toISOString().slice(0, 10)}</lastmod>`
+              : "";
             urls.push(
-              `<url><loc>${SITE}/product/${encodeURIComponent(p.slug as string)}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
+              `<url><loc>${SITE}/product/${encodeURIComponent(p.slug as string)}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.7</priority></url>`,
             );
           }
         } catch {
           /* sitemap must still serve static pages */
         }
+
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 
