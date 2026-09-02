@@ -28,6 +28,7 @@ export const Route = createFileRoute("/contact")({
     product: typeof search["product"] === "string" ? search["product"] : undefined,
   }),
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.elmahgoubdairy.com/contact" }],
     meta: [
       { title: "استفسارات وشكاوى | المحجوب لمنتجات الألبان" },
       {

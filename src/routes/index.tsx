@@ -11,6 +11,7 @@ import heroImage from "@/assets/hero-dairy.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.elmahgoubdairy.com/" }],
     meta: [
       { title: "المحجوب لمنتجات الألبان | زبادي وجبن وحلويات طازجة" },
       {
@@ -25,6 +26,43 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://www.elmahgoubdairy.com/#organization",
+              name: "المحجوب لمنتجات الألبان",
+              alternateName: ["المحجوب للألبان", "Al Mahgoub Dairy Products", "El Mahgoub Dairy"],
+              url: "https://www.elmahgoubdairy.com/",
+              logo: "https://www.elmahgoubdairy.com/icon-512.png",
+              description:
+                "المحجوب لمنتجات الألبان — زبادي وجبن وأرز بلبن وقشطة وحلويات طازجة تُصنع يوميًا في مصر.",
+              areaServed: "EG",
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://www.elmahgoubdairy.com/#website",
+              url: "https://www.elmahgoubdairy.com/",
+              name: "المحجوب لمنتجات الألبان",
+              inLanguage: "ar-EG",
+              publisher: { "@id": "https://www.elmahgoubdairy.com/#organization" },
+              potentialAction: {
+                "@type": "SearchAction",
+                target: {
+                  "@type": "EntryPoint",
+                  urlTemplate: "https://www.elmahgoubdairy.com/products?q={search_term_string}",
+                },
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: HomePage,

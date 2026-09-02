@@ -37,6 +37,7 @@ export const Route = createFileRoute("/products")({
     max: search["max"] ? Number(search["max"]) : undefined,
   }),
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.elmahgoubdairy.com/products" }],
     meta: [
       { title: "المنتجات | المحجوب لمنتجات الألبان" },
       {

@@ -8,6 +8,7 @@ import heroImage from "@/assets/hero-dairy.jpg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.elmahgoubdairy.com/about" }],
     meta: [
       { title: "من نحن | المحجوب لمنتجات الألبان" },
       {
