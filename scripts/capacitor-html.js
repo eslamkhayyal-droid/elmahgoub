@@ -8,10 +8,10 @@ function findAsset(pattern) {
   const match = files.find((f) => regex.test(f));
 
   if (!match) {
-    throw new Error(`Asset not found for pattern: ${pattern}`);
+    throw new Error(`Asset not found for pattern: "${pattern}"`);
   }
 
-  return `/assets/${match}`;
+  return `assets/${match}`;
 }
 
 const mainJs = findAsset("index");
