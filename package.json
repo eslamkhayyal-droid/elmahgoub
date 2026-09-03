@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "cap:sync": "bun run build && node scripts/capacitor-html.js && bunx cap sync",
+    "cap:sync": "bun run build && rm -rf dist/client && mkdir -p dist/client && cp -r .output/public/* dist/client/ && node scripts/capacitor-html.js && bunx cap sync",
     "cap:android": "bun run cap:sync && bunx cap open android"
   },
   "dependencies": {
