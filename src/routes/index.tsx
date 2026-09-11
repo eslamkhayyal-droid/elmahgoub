@@ -195,6 +195,50 @@ function HomePage() {
         </section>
       )}
 
+      {/* NEW */}
+      {newest.length > 0 && (
+        <section className="container-page section-y">
+          <SectionHeading
+            eyebrow="أحدث الإضافات"
+            title="وصل حديثًا"
+            action={{ to: "/products", label: "كل المنتجات" }}
+          />
+          <ProductGrid items={newest} currency={currency} />
+        </section>
+      )}
+
+      {/* BEST SELLERS */}
+      <section className="bg-cream">
+        <div className="container-page section-y">
+          <SectionHeading
+            eyebrow="اختيارات عملائنا"
+            title="الأكثر مبيعًا"
+            action={{ to: "/best-sellers", label: "عرض الكل" }}
+          />
+          {isLoading ? (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-72 w-full rounded-lg" />
+              ))}
+            </div>
+          ) : bestSellers.length ? (
+            <ProductGrid items={bestSellers} currency={currency} />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              لم يتم تحديد منتجات كأكثر مبيعًا بعد — يمكن ضبط ذلك من لوحة التحكم.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* FEATURED */}
+      {featured.length > 0 && (
+        <section className="container-page section-y">
+          <SectionHeading eyebrow="مختارات" title="منتجات مميزة" />
+          <ProductGrid items={featured} currency={currency} />
+        </section>
+      )}
+
       {/* CATEGORIES */}
       <section className="container-page section-y">
         <SectionHeading
@@ -228,52 +272,6 @@ function HomePage() {
           ))}
         </div>
       </section>
-
-      {/* BEST SELLERS */}
-      <section className="bg-cream">
-        <div className="container-page section-y">
-          <SectionHeading
-            eyebrow="اختيارات عملائنا"
-            title="الأكثر مبيعًا"
-            action={{ to: "/best-sellers", label: "عرض الكل" }}
-          />
-          {isLoading ? (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-72 w-full rounded-lg" />
-              ))}
-            </div>
-          ) : bestSellers.length ? (
-            <ProductGrid items={bestSellers} currency={currency} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              لم يتم تحديد منتجات كأكثر مبيعًا بعد — يمكن ضبط ذلك من لوحة التحكم.
-            </p>
-          )}
-        </div>
-      </section>
-
-      {/* NEW */}
-      {newest.length > 0 && (
-        <section className="container-page section-y">
-          <SectionHeading
-            eyebrow="أحدث الإضافات"
-            title="وصل حديثًا"
-            action={{ to: "/products", label: "كل المنتجات" }}
-          />
-          <ProductGrid items={newest} currency={currency} />
-        </section>
-      )}
-
-      {/* FEATURED */}
-      {featured.length > 0 && (
-        <section className="bg-cream">
-          <div className="container-page section-y">
-            <SectionHeading eyebrow="مختارات" title="منتجات مميزة" />
-            <ProductGrid items={featured} currency={currency} />
-          </div>
-        </section>
-      )}
 
       {/* CTA */}
       <section className="container-page section-y">
