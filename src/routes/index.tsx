@@ -240,7 +240,8 @@ function HomePage() {
       )}
 
       {/* CATEGORIES */}
-      <section className="container-page section-y">
+      <section className="bg-cream">
+        <div className="container-page section-y">
         <SectionHeading
           eyebrow="تصفح حسب القسم"
           title="أقسام منتجاتنا"
