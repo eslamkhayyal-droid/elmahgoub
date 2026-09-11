@@ -271,6 +271,7 @@ function HomePage() {
               </div>
             </Link>
           ))}
+          </div>
         </div>
       </section>
 
