@@ -196,13 +196,20 @@ function AdminSettings() {
             hint="صورة مربعة صغيرة تظهر في تبويب المتصفح."
           />
         </Field>
-        <Field label="صورة الواجهة الرئيسية" className="md:col-span-2">
+        <Field label="صور الواجهة الرئيسية (سلايدر متحرك)" className="md:col-span-2">
+          <HeroSlidesPicker
+            values={form.hero_slides}
+            onChange={(v) => set({ hero_slides: v })}
+          />
+        </Field>
+        <Field label="صورة الواجهة الاحتياطية" className="md:col-span-2">
           <ImagePicker
             value={form.hero_image_url}
             onChange={(v) => set({ hero_image_url: v })}
-            hint="الصورة الكبيرة أعلى الصفحة الرئيسية وصفحة من نحن (يفضّل 1600×1200)."
+            hint="تُستخدم لو لم تُضف صور للسلايدر، وتظهر أيضًا في صفحة من نحن (يفضّل 1600×1200)."
           />
         </Field>
+
         <Field label="عنوان الواجهة">
           <Input
             value={form.hero_headline}
