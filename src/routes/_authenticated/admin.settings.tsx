@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Save, Trash2, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Save, Trash2, Upload } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useSettings } from "@/hooks/useSite";
 import { saveSettings, uploadMedia } from "@/lib/admin";
@@ -345,6 +345,119 @@ function ImagePicker({
         onChange={(e) => onChange(e.target.value)}
       />
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
+  );
+}
+
+function HeroSlidesPicker({
+  values,
+  onChange,
+}: {
+  values: string[];
+  onChange: (values: string[]) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const addFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    try {
+      const paths: string[] = [];
+      for (const file of Array.from(files)) {
+        paths.push(await uploadMedia(file, "branding"));
+      }
+      onChange([...values, ...paths]);
+      toast.success("تم رفع الصور، اضغط حفظ لتثبيت التغيير");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  const move = (index: number, dir: -1 | 1) => {
+    const next = [...values];
+    const target = index + dir;
+    if (target < 0 || target >= next.length) return;
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item as string);
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => addFiles(e.target.files)}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+        >
+          <Upload className="size-4" />
+          {busy ? "جارٍ الرفع..." : "إضافة صور"}
+        </Button>
+      </div>
+
+      {values.length ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {values.map((src, i) => (
+            <div key={`${src}-${i}`} className="overflow-hidden rounded-md border border-border">
+              <MediaImage
+                src={src}
+                alt={`صورة الواجهة ${i + 1}`}
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <div className="flex items-center justify-between gap-1 p-2">
+                <span className="text-xs text-muted-foreground">#{i + 1}</span>
+                <div className="flex gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="تأخير"
+                    onClick={() => move(i, 1)}
+                  >
+                    <ChevronLeft className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="تقديم"
+                    onClick={() => move(i, -1)}
+                  >
+                    <ChevronRight className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="حذف"
+                    onClick={() => onChange(values.filter((_, idx) => idx !== i))}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          لم تُضف صور بعد — سيتم عرض الصورة الاحتياطية في الواجهة.
+        </p>
+      )}
     </div>
   );
 }
