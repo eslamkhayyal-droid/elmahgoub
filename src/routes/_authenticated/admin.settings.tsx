@@ -43,8 +43,10 @@ type Form = {
   footer_text: string;
   show_prices: boolean;
   hero_image_url: string;
+  hero_slides: string[];
   hero_headline: string;
   hero_subheadline: string;
+
 };
 
 const EMPTY: Form = {
