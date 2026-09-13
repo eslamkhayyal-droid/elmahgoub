@@ -78,7 +78,8 @@ function AdminSettings() {
 
   useEffect(() => {
     if (!settings) return;
-    const heroData = (settings.hero_content ?? {}) as Record<string, string | undefined>;
+    const heroData = (settings.hero_content ?? {}) as Record<string, unknown>;
+    const str = (k: string) => (heroData[k] as string | undefined) ?? "";
     setForm({
       id: settings.id,
       company_name: settings.company_name ?? "",
@@ -94,11 +95,14 @@ function AdminSettings() {
       about_content: settings.about_content ?? "",
       footer_text: settings.footer_text ?? "",
       show_prices: settings.show_prices ?? true,
-      hero_image_url: heroData["image_url"] ?? "",
-      hero_headline: heroData["headline"] ?? "",
-      hero_subheadline: heroData["subheadline"] ?? "",
+      hero_image_url: str("image_url"),
+      hero_slides: (Array.isArray(heroData["slides"]) ? (heroData["slides"] as unknown[]) : [])
+        .filter((s): s is string => typeof s === "string" && s.length > 0),
+      hero_headline: str("headline"),
+      hero_subheadline: str("subheadline"),
     });
   }, [settings]);
+
 
   const save = useMutation({
     mutationFn: async () => {
