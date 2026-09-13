@@ -3,6 +3,8 @@ import { ArrowLeft, Leaf, ShieldCheck, Truck } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ProductCard } from "@/components/site/ProductCard";
 import { MediaImage } from "@/components/site/MediaImage";
+import { HeroSlider } from "@/components/site/HeroSlider";
+
 import { WhatsAppButton } from "@/components/site/WhatsApp";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
