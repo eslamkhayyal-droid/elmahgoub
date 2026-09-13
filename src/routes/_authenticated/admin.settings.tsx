@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Save, Trash2, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Save, Trash2, Upload } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useSettings } from "@/hooks/useSite";
 import { saveSettings, uploadMedia } from "@/lib/admin";
@@ -43,8 +43,10 @@ type Form = {
   footer_text: string;
   show_prices: boolean;
   hero_image_url: string;
+  hero_slides: string[];
   hero_headline: string;
   hero_subheadline: string;
+
 };
 
 const EMPTY: Form = {
@@ -62,8 +64,10 @@ const EMPTY: Form = {
   footer_text: "",
   show_prices: true,
   hero_image_url: "",
+  hero_slides: [],
   hero_headline: "",
   hero_subheadline: "",
+
 };
 
 
@@ -74,7 +78,8 @@ function AdminSettings() {
 
   useEffect(() => {
     if (!settings) return;
-    const heroData = (settings.hero_content ?? {}) as Record<string, string | undefined>;
+    const heroData = (settings.hero_content ?? {}) as Record<string, unknown>;
+    const str = (k: string) => (heroData[k] as string | undefined) ?? "";
     setForm({
       id: settings.id,
       company_name: settings.company_name ?? "",
@@ -90,17 +95,22 @@ function AdminSettings() {
       about_content: settings.about_content ?? "",
       footer_text: settings.footer_text ?? "",
       show_prices: settings.show_prices ?? true,
-      hero_image_url: heroData["image_url"] ?? "",
-      hero_headline: heroData["headline"] ?? "",
-      hero_subheadline: heroData["subheadline"] ?? "",
+      hero_image_url: str("image_url"),
+      hero_slides: (Array.isArray(heroData["slides"]) ? (heroData["slides"] as unknown[]) : [])
+        .filter((s): s is string => typeof s === "string" && s.length > 0),
+      hero_headline: str("headline"),
+      hero_subheadline: str("subheadline"),
     });
   }, [settings]);
+
 
   const save = useMutation({
     mutationFn: async () => {
       const heroData = {
         ...((settings?.hero_content ?? {}) as Record<string, unknown>),
         image_url: form.hero_image_url || "",
+        slides: form.hero_slides.filter(Boolean),
+
         headline: form.hero_headline || "",
         subheadline: form.hero_subheadline || "",
       };
@@ -196,13 +206,20 @@ function AdminSettings() {
             hint="صورة مربعة صغيرة تظهر في تبويب المتصفح."
           />
         </Field>
-        <Field label="صورة الواجهة الرئيسية" className="md:col-span-2">
+        <Field label="صور الواجهة الرئيسية (سلايدر متحرك)" className="md:col-span-2">
+          <HeroSlidesPicker
+            values={form.hero_slides}
+            onChange={(v) => set({ hero_slides: v })}
+          />
+        </Field>
+        <Field label="صورة الواجهة الاحتياطية" className="md:col-span-2">
           <ImagePicker
             value={form.hero_image_url}
             onChange={(v) => set({ hero_image_url: v })}
-            hint="الصورة الكبيرة أعلى الصفحة الرئيسية وصفحة من نحن (يفضّل 1600×1200)."
+            hint="تُستخدم لو لم تُضف صور للسلايدر، وتظهر أيضًا في صفحة من نحن (يفضّل 1600×1200)."
           />
         </Field>
+
         <Field label="عنوان الواجهة">
           <Input
             value={form.hero_headline}
@@ -328,6 +345,119 @@ function ImagePicker({
         onChange={(e) => onChange(e.target.value)}
       />
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
+  );
+}
+
+function HeroSlidesPicker({
+  values,
+  onChange,
+}: {
+  values: string[];
+  onChange: (values: string[]) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const addFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    try {
+      const paths: string[] = [];
+      for (const file of Array.from(files)) {
+        paths.push(await uploadMedia(file, "branding"));
+      }
+      onChange([...values, ...paths]);
+      toast.success("تم رفع الصور، اضغط حفظ لتثبيت التغيير");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  const move = (index: number, dir: -1 | 1) => {
+    const next = [...values];
+    const target = index + dir;
+    if (target < 0 || target >= next.length) return;
+    const [item] = next.splice(index, 1);
+    next.splice(target, 0, item as string);
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => addFiles(e.target.files)}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+        >
+          <Upload className="size-4" />
+          {busy ? "جارٍ الرفع..." : "إضافة صور"}
+        </Button>
+      </div>
+
+      {values.length ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {values.map((src, i) => (
+            <div key={`${src}-${i}`} className="overflow-hidden rounded-md border border-border">
+              <MediaImage
+                src={src}
+                alt={`صورة الواجهة ${i + 1}`}
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <div className="flex items-center justify-between gap-1 p-2">
+                <span className="text-xs text-muted-foreground">#{i + 1}</span>
+                <div className="flex gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="تأخير"
+                    onClick={() => move(i, 1)}
+                  >
+                    <ChevronLeft className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="تقديم"
+                    onClick={() => move(i, -1)}
+                  >
+                    <ChevronRight className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="حذف"
+                    onClick={() => onChange(values.filter((_, idx) => idx !== i))}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          لم تُضف صور بعد — سيتم عرض الصورة الاحتياطية في الواجهة.
+        </p>
+      )}
     </div>
   );
 }
