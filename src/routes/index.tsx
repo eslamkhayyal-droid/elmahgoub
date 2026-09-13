@@ -111,9 +111,14 @@ function HomePage() {
   const { data: products, isLoading } = useProducts();
 
   const currency = settings?.currency ?? "جنيه";
-  const heroData = (settings?.hero_content ?? {}) as Record<string, string | undefined>;
-  const hero = (key: string) => heroData[key] ?? "";
+  const heroData = (settings?.hero_content ?? {}) as Record<string, unknown>;
+  const hero = (key: string) => (heroData[key] as string | undefined) ?? "";
+  const heroSlides = (
+    Array.isArray(heroData["slides"]) ? (heroData["slides"] as unknown[]) : []
+  ).filter((s): s is string => typeof s === "string" && s.length > 0);
+  const slides = heroSlides.length ? heroSlides : hero("image_url") ? [hero("image_url")] : [];
   const stats = (settings?.stats ?? []) as { label: string; value: string }[];
+
 
   const bestSellers = (products ?? []).filter((p) => p.is_best_seller).slice(0, 8);
   const newest = (products ?? []).filter((p) => p.is_new).slice(0, 4);
