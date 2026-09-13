@@ -8,6 +8,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { useSettings } from "@/hooks/useSite";
 import { saveSettings, uploadMedia } from "@/lib/admin";
 import { MediaImage } from "@/components/site/MediaImage";
+import { ImagePicker } from "@/components/admin/ImagePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
