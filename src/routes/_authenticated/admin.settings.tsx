@@ -109,6 +109,8 @@ function AdminSettings() {
       const heroData = {
         ...((settings?.hero_content ?? {}) as Record<string, unknown>),
         image_url: form.hero_image_url || "",
+        slides: form.hero_slides.filter(Boolean),
+
         headline: form.hero_headline || "",
         subheadline: form.hero_subheadline || "",
       };
