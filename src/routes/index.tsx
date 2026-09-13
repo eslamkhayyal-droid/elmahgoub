@@ -183,7 +183,7 @@ function HomePage() {
           </div>
 
           <div className="animate-in fade-in zoom-in-95 fill-mode-both duration-1000">
-            <HeroSlider slides={heroSlides} fallbackSrc={heroImage} alt="منتجات المحجوب للألبان" />
+            <HeroSlider slides={slides} fallbackSrc={heroImage} alt="منتجات المحجوب للألبان" />
           </div>
         </div>
       </section>
