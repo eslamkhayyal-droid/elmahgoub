@@ -126,61 +126,63 @@ function HomePage() {
     <SiteShell>
       {/* HERO */}
       <section className="relative overflow-hidden bg-cream">
-        <div className="container-page grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <p className="eyebrow">منتجات ألبان مصرية</p>
-            <h1 className="mt-3 text-3xl font-extrabold leading-[1.25] text-foreground sm:text-4xl lg:text-5xl">
-              {hero("headline") || "جودة الألبان التي تثق بها"}
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-              {hero("subheadline") ||
-                "منتجات ألبان وحلويات طازجة تُصنع يوميًا بخبرة مصرية أصيلة، من المزرعة إلى مائدتك."}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/products">{hero("primary_cta") || "تصفح المنتجات"}</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/contact">{hero("secondary_cta") || "تواصل معنا"}</Link>
-              </Button>
-            </div>
-
-            <div className="mt-9 grid grid-cols-3 gap-4 border-t border-border pt-6 text-sm">
-              {[
-                { icon: Leaf, label: "طازج يوميًا" },
-                { icon: ShieldCheck, label: "جودة موثوقة" },
-                { icon: Truck, label: "توزيع للمحلات" },
-              ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 text-muted-foreground">
-                  <Icon className="size-4 shrink-0 text-primary" />
-                  <span className="text-xs font-semibold sm:text-sm">{label}</span>
-                </div>
-              ))}
-            </div>
+        <div className="pointer-events-none absolute inset-0 hero-glow" />
+        <div className="container-page relative grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-20">
+          <div>
+            {[
+              <p key="eyebrow" className="eyebrow">
+                منتجات ألبان مصرية
+              </p>,
+              <h1
+                key="h1"
+                className="mt-3 text-3xl font-extrabold leading-[1.25] text-foreground sm:text-4xl lg:text-5xl"
+              >
+                {hero("headline") || "جودة الألبان التي تثق بها"}
+              </h1>,
+              <p key="sub" className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
+                {hero("subheadline") ||
+                  "منتجات ألبان وحلويات طازجة تُصنع يوميًا بخبرة مصرية أصيلة، من المزرعة إلى مائدتك."}
+              </p>,
+              <div key="cta" className="mt-7 flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <Link to="/products">{hero("primary_cta") || "تصفح المنتجات"}</Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <Link to="/contact">{hero("secondary_cta") || "تواصل معنا"}</Link>
+                </Button>
+              </div>,
+              <div
+                key="features"
+                className="mt-9 grid grid-cols-3 gap-4 border-t border-border pt-6 text-sm"
+              >
+                {[
+                  { icon: Leaf, label: "طازج يوميًا" },
+                  { icon: ShieldCheck, label: "جودة موثوقة" },
+                  { icon: Truck, label: "توزيع للمحلات" },
+                ].map(({ icon: Icon, label }) => (
+                  <div key={label} className="flex items-center gap-2 text-muted-foreground">
+                    <Icon className="size-4 shrink-0 text-primary" />
+                    <span className="text-xs font-semibold sm:text-sm">{label}</span>
+                  </div>
+                ))}
+              </div>,
+            ].map((node, i) => (
+              <div
+                key={i}
+                className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-700"
+                style={{ animationDelay: `${i * 120}ms` }}
+              >
+                {node}
+              </div>
+            ))}
           </div>
 
-          <div className="relative">
-            <div className="overflow-hidden rounded-xl shadow-raised">
-              {hero("image_url") ? (
-                <MediaImage
-                  src={hero("image_url")}
-                  alt="منتجات المحجوب للألبان"
-                  className="aspect-[4/3] w-full object-cover"
-                  eager
-                />
-              ) : (
-                <img
-                  src={heroImage}
-                  alt="تشكيلة من منتجات الألبان الطازجة: زبادي وجبن وقشطة وأرز بلبن"
-                  width={1600}
-                  height={1200}
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              )}
-            </div>
+          <div className="animate-in fade-in zoom-in-95 fill-mode-both duration-1000">
+            <HeroSlider slides={heroSlides} fallbackSrc={heroImage} alt="منتجات المحجوب للألبان" />
           </div>
         </div>
       </section>
+
 
       {stats.length > 0 && (
         <section className="border-y border-border bg-background">
