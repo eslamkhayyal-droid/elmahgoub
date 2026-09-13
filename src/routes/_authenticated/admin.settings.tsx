@@ -64,8 +64,10 @@ const EMPTY: Form = {
   footer_text: "",
   show_prices: true,
   hero_image_url: "",
+  hero_slides: [],
   hero_headline: "",
   hero_subheadline: "",
+
 };
 
 
