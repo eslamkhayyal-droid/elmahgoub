@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Trash2, Plus, Save } from "lucide-react";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { ImagePicker } from "@/components/admin/ImagePicker";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useCategories } from "@/hooks/useSite";
 import { deleteCategory, saveCategory } from "@/lib/admin";
@@ -182,11 +183,12 @@ function CategoryForm({
         />
       </div>
       <div className="space-y-2">
-        <Label>رابط الصورة</Label>
-        <Input
-          dir="ltr"
+        <Label>صورة القسم</Label>
+        <ImagePicker
           value={draft.image_url}
-          onChange={(e) => onChange({ image_url: e.target.value })}
+          onChange={(v) => onChange({ image_url: v })}
+          folder="categories"
+          hint="ارفع صورة للقسم أو الصق رابطًا (يفضّل 1600×900)."
         />
       </div>
       <div className="space-y-2">
