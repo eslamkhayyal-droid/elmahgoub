@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Trash2, Plus, Save } from "lucide-react";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { ImagePicker } from "@/components/admin/ImagePicker";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useCategories } from "@/hooks/useSite";
 import { deleteCategory, saveCategory } from "@/lib/admin";
