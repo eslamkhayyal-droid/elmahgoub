@@ -210,11 +210,11 @@ function HomePage() {
       {stats.length > 0 && (
         <section className="border-y border-border bg-background">
           <div className="container-page grid grid-cols-2 gap-6 py-8 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="text-center">
+            {stats.map((s, i) => (
+              <Reveal key={s.label} delay={i * 80} className="text-center">
                 <p className="text-2xl font-extrabold text-primary">{s.value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </section>
