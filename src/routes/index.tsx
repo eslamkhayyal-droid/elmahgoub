@@ -272,30 +272,34 @@ function HomePage() {
           title="أقسام منتجاتنا"
           action={{ to: "/categories", label: "كل الأقسام" }}
         />
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {(categories ?? []).map((c) => (
-            <Link
-              key={c.id}
-              to="/products"
-              search={{ category: c.slug }}
-              className="group overflow-hidden surface-card transition-shadow hover:shadow-raised"
-            >
-              <MediaImage
-                src={c.image_url}
-                alt={c.name}
-                className="aspect-[5/3] w-full object-cover"
-              />
-              <div className="p-4">
-                <h3 className="text-base font-bold text-foreground">{c.name}</h3>
-                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                  {c.description}
-                </p>
-                <p className="mt-2 text-xs font-semibold text-primary">
-                  {countByCategory(c.id)} منتج
-                </p>
-              </div>
-            </Link>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          {(categories ?? []).map((c, i) => (
+            <Reveal key={c.id} delay={(i % 4) * 80} className="h-full">
+              <Link
+                to="/products"
+                search={{ category: c.slug }}
+                className="group flex h-full flex-col overflow-hidden surface-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-raised"
+              >
+                <div className="overflow-hidden">
+                  <MediaImage
+                    src={c.image_url}
+                    alt={c.name}
+                    className="aspect-[5/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+                  />
+                </div>
+                <div className="p-3 sm:p-4">
+                  <h3 className="text-sm font-bold text-foreground sm:text-base">{c.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                    {c.description}
+                  </p>
+                  <p className="mt-2 text-xs font-semibold text-primary">
+                    {countByCategory(c.id)} منتج
+                  </p>
+                </div>
+              </Link>
+            </Reveal>
           ))}
+
           </div>
         </div>
       </section>
