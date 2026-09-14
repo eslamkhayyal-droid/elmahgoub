@@ -4,6 +4,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { ProductCard } from "@/components/site/ProductCard";
 import { MediaImage } from "@/components/site/MediaImage";
 import { HeroSlider } from "@/components/site/HeroSlider";
+import { Reveal } from "@/components/site/Reveal";
 
 import { WhatsAppButton } from "@/components/site/WhatsApp";
 import { Button } from "@/components/ui/button";
@@ -80,32 +81,48 @@ function SectionHeading({
   action?: { to: string; label: string };
 }) {
   return (
-    <div className="mb-7 flex items-end justify-between gap-4">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2 className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
+    <Reveal className="mb-6 sm:mb-7">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="eyebrow">{eyebrow}</p>
+          <h2 className="mt-1 text-xl font-bold text-foreground sm:text-3xl">{title}</h2>
+        </div>
+        {action && (
+          <Button asChild variant="ghost" className="hidden gap-1 text-primary sm:inline-flex">
+            <Link to={action.to}>
+              {action.label}
+              <ArrowLeft className="size-4" />
+            </Link>
+          </Button>
+        )}
       </div>
       {action && (
-        <Button asChild variant="ghost" className="hidden gap-1 text-primary sm:inline-flex">
-          <Link to={action.to}>
-            {action.label}
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
+        <Link
+          to={action.to}
+          className="mt-2 inline-flex items-center gap-1 py-1 text-xs font-semibold text-primary sm:hidden"
+        >
+          {action.label}
+          <ArrowLeft className="size-3.5" />
+        </Link>
       )}
-    </div>
+    </Reveal>
   );
 }
 
 function ProductGrid({ items, currency }: { items: any[]; currency: string }) {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {items.map((p) => (
-        <ProductCard key={p.id} product={p} currency={currency} />
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {items.map((p, i) => (
+        <Reveal key={p.id} delay={(i % 4) * 80} className="h-full">
+          <div className="h-full [&>a]:h-full">
+            <ProductCard product={p} currency={currency} />
+          </div>
+        </Reveal>
       ))}
     </div>
   );
 }
+
 
 function HomePage() {
   const { data: settings } = useSettings();
@@ -194,11 +211,11 @@ function HomePage() {
       {stats.length > 0 && (
         <section className="border-y border-border bg-background">
           <div className="container-page grid grid-cols-2 gap-6 py-8 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="text-center">
+            {stats.map((s, i) => (
+              <Reveal key={s.label} delay={i * 80} className="text-center">
                 <p className="text-2xl font-extrabold text-primary">{s.value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -256,30 +273,34 @@ function HomePage() {
           title="أقسام منتجاتنا"
           action={{ to: "/categories", label: "كل الأقسام" }}
         />
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {(categories ?? []).map((c) => (
-            <Link
-              key={c.id}
-              to="/products"
-              search={{ category: c.slug }}
-              className="group overflow-hidden surface-card transition-shadow hover:shadow-raised"
-            >
-              <MediaImage
-                src={c.image_url}
-                alt={c.name}
-                className="aspect-[5/3] w-full object-cover"
-              />
-              <div className="p-4">
-                <h3 className="text-base font-bold text-foreground">{c.name}</h3>
-                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                  {c.description}
-                </p>
-                <p className="mt-2 text-xs font-semibold text-primary">
-                  {countByCategory(c.id)} منتج
-                </p>
-              </div>
-            </Link>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          {(categories ?? []).map((c, i) => (
+            <Reveal key={c.id} delay={(i % 4) * 80} className="h-full">
+              <Link
+                to="/products"
+                search={{ category: c.slug }}
+                className="group flex h-full flex-col overflow-hidden surface-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-raised"
+              >
+                <div className="overflow-hidden">
+                  <MediaImage
+                    src={c.image_url}
+                    alt={c.name}
+                    className="aspect-[5/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+                  />
+                </div>
+                <div className="p-3 sm:p-4">
+                  <h3 className="text-sm font-bold text-foreground sm:text-base">{c.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                    {c.description}
+                  </p>
+                  <p className="mt-2 text-xs font-semibold text-primary">
+                    {countByCategory(c.id)} منتج
+                  </p>
+                </div>
+              </Link>
+            </Reveal>
           ))}
+
           </div>
         </div>
       </section>
