@@ -4,6 +4,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { ProductCard } from "@/components/site/ProductCard";
 import { MediaImage } from "@/components/site/MediaImage";
 import { HeroSlider } from "@/components/site/HeroSlider";
+import { Reveal } from "@/components/site/Reveal";
 
 import { WhatsAppButton } from "@/components/site/WhatsApp";
 import { Button } from "@/components/ui/button";
