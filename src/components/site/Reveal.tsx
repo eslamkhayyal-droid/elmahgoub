@@ -27,7 +27,7 @@ export function Reveal({
   const [visible, setVisible] = useState(false);
   const [armed, setArmed] = useState(false);
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const node = ref.current;
     if (reduce || !node || typeof IntersectionObserver === "undefined") {
