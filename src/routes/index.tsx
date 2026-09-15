@@ -82,10 +82,10 @@ function SectionHeading({
 }) {
   return (
     <Reveal className="mb-6 sm:mb-7">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
         <div className="min-w-0">
-          <p className="eyebrow">{eyebrow}</p>
-          <h2 className="mt-1 text-xl font-bold text-foreground sm:text-3xl">{title}</h2>
+          <p className="eyebrow brand-rule"><span className="brand-rule-before" />{eyebrow}</p>
+          <h2 className="mt-1 text-2xl font-bold text-primary sm:text-4xl">{title}</h2>
         </div>
         {action && (
           <Button asChild variant="ghost" className="hidden gap-1 text-primary sm:inline-flex">
@@ -149,17 +149,17 @@ function HomePage() {
   return (
     <SiteShell>
       {/* HERO */}
-      <section className="relative overflow-hidden bg-cream">
+      <section className="relative overflow-hidden border-b border-border bg-cream">
         <div className="pointer-events-none absolute inset-0 hero-glow" />
-        <div className="container-page relative grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-20">
+        <div className="container-page relative grid min-h-[34rem] items-center gap-10 py-10 lg:grid-cols-[0.9fr_1.1fr] lg:py-16">
           <div>
             {[
-              <p key="eyebrow" className="eyebrow">
-                منتجات ألبان مصرية
+              <p key="eyebrow" className="eyebrow brand-rule">
+                <span className="brand-rule-before" /> منتجات ألبان مصرية أصيلة
               </p>,
               <h1
                 key="h1"
-                className="mt-3 text-3xl font-extrabold leading-[1.25] text-foreground sm:text-4xl lg:text-5xl"
+                className="mt-3 max-w-xl text-4xl font-bold leading-[1.35] text-primary sm:text-5xl lg:text-6xl"
               >
                 {hero("headline") || "جودة الألبان التي تثق بها"}
               </h1>,
@@ -177,14 +177,14 @@ function HomePage() {
               </div>,
               <div
                 key="features"
-                className="mt-9 grid grid-cols-3 gap-4 border-t border-border pt-6 text-sm"
+                className="mt-9 grid grid-cols-3 gap-2 border-t border-gold/40 pt-5 text-sm"
               >
                 {[
                   { icon: Leaf, label: "طازج يوميًا" },
                   { icon: ShieldCheck, label: "جودة موثوقة" },
                   { icon: Truck, label: "توزيع للمحلات" },
                 ].map(({ icon: Icon, label }) => (
-                  <div key={label} className="flex items-center gap-2 text-muted-foreground">
+                  <div key={label} className="stamp-item flex min-h-12 items-center gap-2 px-2 py-2 text-muted-foreground">
                     <Icon className="size-4 shrink-0 text-primary" />
                     <span className="text-xs font-semibold sm:text-sm">{label}</span>
                   </div>
@@ -209,12 +209,12 @@ function HomePage() {
 
 
       {stats.length > 0 && (
-        <section className="border-y border-border bg-background">
+        <section className="border-y border-border bg-primary text-primary-foreground">
           <div className="container-page grid grid-cols-2 gap-6 py-8 sm:grid-cols-4">
             {stats.map((s, i) => (
               <Reveal key={s.label} delay={i * 80} className="text-center">
-                <p className="text-2xl font-extrabold text-primary">{s.value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+                <p className="font-display text-3xl font-bold text-primary-foreground">{s.value}</p>
+                <p className="mt-1 text-xs text-primary-foreground/75">{s.label}</p>
               </Reveal>
             ))}
           </div>
@@ -307,8 +307,9 @@ function HomePage() {
 
       {/* CTA */}
       <section className="container-page section-y">
-        <div className="rounded-xl bg-primary px-6 py-12 text-center text-primary-foreground">
-          <h2 className="text-2xl font-bold sm:text-3xl">عندك استفسار أو شكوى؟</h2>
+        <div className="rustic-panel bg-primary px-6 py-12 text-center text-primary-foreground">
+          <p className="mb-2 text-xs font-bold text-primary-foreground/65">نحن قريبون منك</p>
+          <h2 className="text-3xl font-bold sm:text-4xl">عندك استفسار أو شكوى؟</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
             فريق خدمة العملاء جاهز للرد على استفساراتك ومعالجة أي شكوى، ويمكنك إرفاق
             صورة توضح المشكلة.

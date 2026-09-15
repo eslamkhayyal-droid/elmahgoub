@@ -20,24 +20,24 @@ const NAV = [
 function Brand() {
   const { data: settings } = useSettings();
   return (
-    <Link to="/" className="flex items-center gap-3">
+    <Link to="/" className="group flex items-center gap-3" aria-label="المحجوب — الرئيسية">
       {settings?.logo_url ? (
         <MediaImage
           src={settings.logo_url}
           alt={settings.company_name}
-          className="h-11 w-11 rounded-md object-contain"
+          className="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-105"
           eager
         />
       ) : (
-        <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary text-base font-bold text-primary-foreground">
+        <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-primary font-display text-xl font-bold text-primary-foreground">
           م
         </span>
       )}
       <span className="leading-tight">
-        <span className="block text-[15px] font-bold text-foreground sm:text-base">
+        <span className="block font-display text-lg font-bold text-primary sm:text-xl">
           {settings?.company_name ?? "المحجوب لمنتجات الألبان"}
         </span>
-        <span className="block text-[11px] tracking-wide text-muted-foreground">
+        <span className="block text-[9px] text-muted-foreground sm:text-[10px]">
           {settings?.company_name_en ?? "Al Mahgoub Dairy Products"}
         </span>
       </span>
@@ -73,8 +73,8 @@ function Header() {
   const [showSearch, setShowSearch] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
+    <header className="sticky top-0 z-40 border-b-2 border-primary/20 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90">
+      <div className="container-page flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
         <Brand />
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -83,8 +83,8 @@ function Header() {
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              className="rounded-md px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
-              activeProps={{ className: "text-primary bg-accent/60" }}
+              className="border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:border-gold/50 hover:text-primary"
+              activeProps={{ className: "text-primary border-primary" }}
             >
               {item.label}
             </Link>
@@ -123,8 +123,8 @@ function Header() {
                     key={item.to}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className="rounded-md px-3 py-3 text-base font-semibold text-foreground transition-colors hover:bg-accent"
-                    activeProps={{ className: "text-primary bg-accent" }}
+                    className="rounded-sm border-b border-border px-3 py-3 text-base font-semibold text-foreground transition-colors hover:bg-accent"
+                    activeProps={{ className: "text-primary bg-accent border-primary" }}
                     activeOptions={{ exact: item.to === "/" }}
                   >
                     {item.label}
@@ -157,7 +157,7 @@ function Footer() {
   const socialEntries = Object.entries(social).filter(([, v]) => !!v);
 
   return (
-    <footer className="mt-16 border-t border-border bg-cream">
+    <footer className="mt-16 border-t-4 border-primary bg-cream">
       <div className="container-page grid gap-10 py-12 md:grid-cols-4">
         <div className="space-y-3 md:col-span-1">
           <Brand />
@@ -167,7 +167,7 @@ function Footer() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">روابط سريعة</h3>
+          <h3 className="font-display text-lg font-bold text-primary">روابط سريعة</h3>
           <ul className="space-y-2 text-sm text-muted-foreground">
             {NAV.map((n) => (
               <li key={n.to}>
@@ -180,7 +180,7 @@ function Footer() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">بيانات التواصل</h3>
+          <h3 className="font-display text-lg font-bold text-primary">بيانات التواصل</h3>
           <ul className="space-y-2 text-sm text-muted-foreground">
             {s?.phone && (
               <li className="flex items-center gap-2">
@@ -227,7 +227,7 @@ function Footer() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-foreground">تطبيق Android</h3>
+          <h3 className="font-display text-lg font-bold text-primary">تطبيق Android</h3>
           <p className="text-sm text-muted-foreground">
             حمّل تطبيق المحجوب للألبان وتابع أحدث العروض والمنتجات.
           </p>
@@ -250,7 +250,7 @@ function Footer() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="site-shell flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />

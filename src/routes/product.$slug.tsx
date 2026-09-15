@@ -101,7 +101,7 @@ function ProductPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="page-banner">
         <div className="container-page flex items-center gap-2 py-4 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-primary">
             الرئيسية
@@ -123,7 +123,7 @@ function ProductPage() {
             <span className="text-xs font-semibold text-muted-foreground">
               {product.categories?.name ?? ""}
             </span>
-            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{product.name}</h1>
+            <h1 className="text-3xl font-bold text-primary sm:text-4xl">{product.name}</h1>
             <div className="flex flex-wrap gap-2">
               {product.is_new && <Badge className="bg-gold text-gold-foreground">جديد</Badge>}
               {product.is_best_seller && <Badge>الأكثر مبيعًا</Badge>}
@@ -160,7 +160,7 @@ function ProductPage() {
           )}
 
           {selected && (
-            <div className="surface-card space-y-3 p-4">
+            <div className="rustic-panel space-y-3 p-4">
               {product.price_hidden ? (
                 <p className="text-lg font-bold text-primary">اتصل بنا لمعرفة السعر</p>
               ) : (
@@ -217,7 +217,7 @@ function ProductPage() {
 
       {related.length > 0 && (
         <section className="container-page pb-16">
-          <h2 className="mb-5 text-xl font-bold text-foreground">منتجات مشابهة</h2>
+          <h2 className="mb-5 border-b border-border pb-3 text-3xl font-bold text-primary">منتجات مشابهة</h2>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} currency={currency} />
@@ -232,7 +232,7 @@ function ProductPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <h2 className="text-sm font-bold text-foreground">{title}</h2>
+      <h2 className="text-xl font-bold text-primary">{title}</h2>
       <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
         {children}
       </p>
@@ -254,7 +254,7 @@ function Gallery({
 
   return (
     <div className="space-y-3">
-      <div className="aspect-square overflow-hidden rounded-xl border border-border bg-cream">
+      <div className="aspect-square overflow-hidden rounded-sm border-4 border-card bg-cream shadow-raised outline outline-1 outline-border">
         <MediaImage src={active} alt={alt} className="size-full object-cover" eager />
       </div>
       {images.length > 1 && (

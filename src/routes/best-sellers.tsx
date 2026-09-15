@@ -26,10 +26,10 @@ function BestSellersPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="page-banner">
         <div className="container-page py-8">
-          <p className="eyebrow">اختيارات عملائنا</p>
-          <h1 className="mt-1 text-3xl font-bold text-foreground">الأكثر مبيعًا</h1>
+          <p className="eyebrow brand-rule"><span className="brand-rule-before" />اختيارات عملائنا</p>
+          <h1 className="mt-1 text-4xl font-bold text-primary">الأكثر مبيعًا</h1>
         </div>
       </div>
 

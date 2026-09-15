@@ -40,7 +40,7 @@ export function ProductCard({
       to="/product/$slug"
       params={{ slug: product.slug }}
       onClick={() => trackEvent("product_click", { product_id: product.id })}
-      className="group flex flex-col overflow-hidden surface-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-raised"
+      className="group flex flex-col overflow-hidden surface-card border-t-2 border-t-primary/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-raised"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-cream">
         <MediaImage
@@ -55,7 +55,7 @@ export function ProductCard({
 
         <div className="absolute start-2 top-2 flex flex-col items-start gap-1 sm:start-3 sm:top-3">
           {product.is_new && (
-            <Badge className="bg-gold/90 text-gold-foreground text-[10px] backdrop-blur sm:text-xs">
+            <Badge className="border-gold bg-gold/95 text-gold-foreground text-[10px] backdrop-blur sm:text-xs">
               جديد
             </Badge>
           )}
@@ -91,11 +91,11 @@ export function ProductCard({
         {variants.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {variants.slice(0, 3).map((v) => (
-              <span key={v.id} className="chip">
+              <span key={v.id} className="chip border-primary/15 bg-accent/45">
                 {variantLabel(v)}
               </span>
             ))}
-            {variants.length > 3 && <span className="chip">+{variants.length - 3}</span>}
+            {variants.length > 3 && <span className="chip border-primary/15 bg-accent/45">+{variants.length - 3}</span>}
           </div>
         )}
 
