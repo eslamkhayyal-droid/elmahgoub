@@ -242,9 +242,6 @@ function Footer() {
       <div className="border-t border-border/70">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-4 text-xs text-muted-foreground sm:flex-row">
           <span>{s?.footer_text ?? "المحجوب لمنتجات الألبان — جميع الحقوق محفوظة"}</span>
-          <Link to="/auth" className="hover:text-primary">
-            لوحة التحكم
-          </Link>
         </div>
       </div>
     </footer>
