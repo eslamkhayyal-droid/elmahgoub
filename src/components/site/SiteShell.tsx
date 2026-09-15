@@ -208,11 +208,6 @@ function Footer() {
                 <span>{s.working_hours}</span>
               </li>
             )}
-            {!s?.phone && !s?.email && !s?.address && (
-              <li className="text-xs">
-                بيانات التواصل تُضاف من لوحة التحكم.
-              </li>
-            )}
           </ul>
           {socialEntries.length > 0 && (
             <div className="flex gap-3 pt-1 text-sm">
