@@ -208,11 +208,6 @@ function Footer() {
                 <span>{s.working_hours}</span>
               </li>
             )}
-            {!s?.phone && !s?.email && !s?.address && (
-              <li className="text-xs">
-                بيانات التواصل تُضاف من لوحة التحكم.
-              </li>
-            )}
           </ul>
           {socialEntries.length > 0 && (
             <div className="flex gap-3 pt-1 text-sm">
@@ -247,9 +242,6 @@ function Footer() {
       <div className="border-t border-border/70">
         <div className="container-page flex flex-col items-center justify-between gap-2 py-4 text-xs text-muted-foreground sm:flex-row">
           <span>{s?.footer_text ?? "المحجوب لمنتجات الألبان — جميع الحقوق محفوظة"}</span>
-          <Link to="/auth" className="hover:text-primary">
-            لوحة التحكم
-          </Link>
         </div>
       </div>
     </footer>
