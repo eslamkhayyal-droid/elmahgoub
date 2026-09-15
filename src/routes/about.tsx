@@ -40,16 +40,16 @@ function AboutPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="page-banner">
         <div className="container-page py-8">
-          <p className="eyebrow">تعرّف علينا</p>
-          <h1 className="mt-1 text-3xl font-bold text-foreground">من نحن</h1>
+          <p className="eyebrow brand-rule"><span className="brand-rule-before" />تعرّف علينا</p>
+          <h1 className="mt-1 text-4xl font-bold text-primary">من نحن</h1>
         </div>
       </div>
 
       <section className="container-page section-y grid items-center gap-10 lg:grid-cols-2">
         <div>
-          <h2 className="text-2xl font-bold text-foreground">
+          <h2 className="text-3xl font-bold text-primary sm:text-4xl">
             {settings?.company_name ?? "المحجوب لمنتجات الألبان"}
           </h2>
           <p className="mt-4 whitespace-pre-line text-sm leading-loose text-muted-foreground">
@@ -63,7 +63,7 @@ function AboutPage() {
           <MediaImage
             src={heroImageUrl}
             alt="منتجات ألبان طازجة"
-            className="aspect-[4/3] w-full rounded-xl object-cover shadow-soft"
+            className="aspect-[4/3] w-full rounded-sm border-4 border-card object-cover shadow-raised outline outline-1 outline-border"
           />
         ) : (
           <img
@@ -72,7 +72,7 @@ function AboutPage() {
             width={1600}
             height={1200}
             loading="lazy"
-            className="aspect-[4/3] w-full rounded-xl object-cover shadow-soft"
+            className="aspect-[4/3] w-full rounded-sm border-4 border-card object-cover shadow-raised outline outline-1 outline-border"
           />
         )}
       </section>
@@ -80,9 +80,9 @@ function AboutPage() {
       <section className="bg-cream">
         <div className="container-page section-y grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {VALUES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="surface-card p-6">
+            <div key={title} className="rustic-panel p-6">
               <Icon className="size-6 text-primary" />
-              <h3 className="mt-3 text-base font-bold text-foreground">{title}</h3>
+              <h3 className="mt-3 text-xl font-bold text-primary">{title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{text}</p>
             </div>
           ))}
