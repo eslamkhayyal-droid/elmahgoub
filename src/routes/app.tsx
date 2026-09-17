@@ -28,10 +28,10 @@ function AppDownloadPage() {
     <SiteShell>
       <section className="container-page section-y">
         <div className="mx-auto max-w-2xl text-center">
-          <div className="mx-auto flex size-20 items-center justify-center rounded-sm border-4 border-card bg-primary text-primary-foreground shadow-raised outline outline-1 outline-border">
+          <div className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
             <Smartphone className="size-10" />
           </div>
-          <h1 className="mt-6 text-4xl font-bold text-primary sm:text-5xl">
+          <h1 className="mt-6 text-3xl font-extrabold text-foreground sm:text-4xl">
             تطبيق المحجوب لمنتجات الألبان
           </h1>
           <p className="mt-4 text-muted-foreground">
@@ -78,10 +78,10 @@ function AppDownloadPage() {
             ].map((f) => (
               <div
                 key={f.title}
-                className="rustic-panel p-5 text-center"
+                className="rounded-xl border border-border bg-card p-5 text-center"
               >
                 <f.icon className="mx-auto size-8 text-primary" />
-                <h3 className="mt-3 text-xl font-bold text-primary">{f.title}</h3>
+                <h3 className="mt-3 font-bold text-foreground">{f.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{f.desc}</p>
               </div>
             ))}

@@ -110,10 +110,10 @@ function ProductsPage() {
 
   return (
     <SiteShell>
-      <div className="page-banner">
+      <div className="border-b border-border bg-cream">
         <div className="container-page py-8">
-          <p className="eyebrow brand-rule"><span className="brand-rule-before" />الكتالوج</p>
-          <h1 className="mt-1 text-4xl font-bold text-primary">المنتجات</h1>
+          <p className="eyebrow">الكتالوج</p>
+          <h1 className="mt-1 text-3xl font-bold text-foreground">المنتجات</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             كل منتج متاح بأكثر من وزن وسعر — اختر ما يناسبك.
           </p>
@@ -121,7 +121,7 @@ function ProductsPage() {
       </div>
 
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[260px_1fr]">
-        <aside className="rustic-panel space-y-5 self-start p-5 lg:sticky lg:top-24">
+        <aside className="space-y-5 self-start rounded-lg border border-border bg-card p-5 lg:sticky lg:top-24">
           <div className="flex items-center gap-2 text-sm font-bold text-foreground">
             <SlidersHorizontal className="size-4 text-primary" />
             تصفية النتائج

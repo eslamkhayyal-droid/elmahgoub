@@ -125,10 +125,10 @@ function ContactPage() {
 
   return (
     <SiteShell>
-      <div className="page-banner">
+      <div className="border-b border-border bg-cream">
         <div className="container-page py-8">
-          <p className="eyebrow brand-rule"><span className="brand-rule-before" />تواصل</p>
-          <h1 className="mt-1 text-4xl font-bold text-primary">استفسارات وشكاوى</h1>
+          <p className="eyebrow">تواصل</p>
+          <h1 className="mt-1 text-3xl font-bold text-foreground">استفسارات وشكاوى</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             اكتب استفسارك أو شكواك، ويمكنك إرفاق صورة توضح المشكلة وسيتواصل معك فريقنا.
           </p>
@@ -138,7 +138,7 @@ function ContactPage() {
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_320px]">
         <form
           onSubmit={onSubmit}
-          className="rustic-panel space-y-4 p-6"
+          className="space-y-4 rounded-lg border border-border bg-card p-6"
         >
           {search.product ? (
             <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -251,8 +251,8 @@ function ContactPage() {
           </Button>
         </form>
 
-        <aside className="rustic-panel space-y-4 self-start p-6 text-sm">
-          <h2 className="text-xl font-bold text-primary">بيانات التواصل</h2>
+        <aside className="space-y-4 self-start rounded-lg border border-border bg-card p-6 text-sm">
+          <h2 className="text-base font-bold text-foreground">بيانات التواصل</h2>
           {settings?.phone ? (
             <p className="flex items-center gap-2 text-muted-foreground">
               <Phone className="size-4 text-primary" />

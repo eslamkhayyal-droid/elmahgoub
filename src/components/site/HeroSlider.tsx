@@ -62,7 +62,7 @@ export function HeroSlider({
         go(index + (delta > 0 ? -1 : 1));
       }}
     >
-      <div className="relative overflow-hidden rounded-sm border-4 border-card shadow-raised outline outline-1 outline-border">
+      <div className="relative overflow-hidden rounded-xl shadow-raised">
         <div className="relative aspect-[4/3] w-full">
           {hasSlides ? (
             items.map((src, i) => (
@@ -98,9 +98,10 @@ export function HeroSlider({
         </div>
       </div>
 
-      <div className="hero-float pointer-events-none absolute -bottom-4 start-4 border border-gold/60 bg-card/95 px-4 py-3 shadow-raised backdrop-blur">
-        <p className="text-[10px] font-bold text-gold">ختم المحجوب</p>
-        <p className="font-display text-base font-bold text-primary">طازج يوميًا</p>
+      {/* floating badge */}
+      <div className="hero-float pointer-events-none absolute -bottom-4 start-4 rounded-lg border border-border bg-card/95 px-4 py-3 shadow-raised backdrop-blur">
+        <p className="text-xs text-muted-foreground">طازج يوميًا</p>
+        <p className="text-sm font-bold text-primary">من المزرعة إلى مائدتك</p>
       </div>
 
       {count > 1 && (
