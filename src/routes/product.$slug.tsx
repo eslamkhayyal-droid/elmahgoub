@@ -21,22 +21,75 @@ import {
 } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
+const SITE = "https://elmahgoubdairy.com";
+
 export const Route = createFileRoute("/product/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `منتج ${params.slug} | المحجوب لمنتجات الألبان` },
-      {
-        name: "description",
-        content:
-          "تفاصيل المنتج والأوزان المتاحة والأسعار وحالة التوفر مع طلب سريع عبر واتساب.",
-      },
-      { property: "og:title", content: "منتج من المحجوب لمنتجات الألبان" },
-      {
-        property: "og:description",
-        content: "اختر الوزن المناسب واطلب مباشرة عبر واتساب.",
-      },
-    ],
-  }),
+  loader: async ({ params, context }) => {
+    try {
+      return await context.queryClient.ensureQueryData({
+        queryKey: ["product", params.slug],
+        queryFn: () => fetchProductBySlug(params.slug),
+      });
+    } catch {
+      return null;
+    }
+  },
+  head: ({ params, loaderData: p }) => {
+    const url = `${SITE}/product/${params.slug}`;
+    const name = p?.name ?? "منتج";
+    const title = `${name} | المحجوب لمنتجات الألبان`;
+    const desc = (
+      p?.short_description ||
+      p?.description ||
+      `${name} من المحجوب لمنتجات الألبان — اختر الوزن المناسب واطلب مباشرة عبر واتساب.`
+    ).slice(0, 160);
+    const image = p?.product_images?.[0]?.image_url;
+    const absImage = image && /^https:\/\//.test(image) ? image : undefined;
+    const vs = p ? publicVariants(p) : [];
+    const prices = vs.map((v) => effectivePrice(v)).filter((n) => n > 0);
+    const ld: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name,
+      description: desc,
+      url,
+      brand: { "@type": "Brand", name: "المحجوب لمنتجات الألبان" },
+      ...(absImage ? { image: absImage } : {}),
+      ...(prices.length && !p?.price_hidden
+        ? {
+            offers: {
+              "@type": "AggregateOffer",
+              priceCurrency: "EGP",
+              lowPrice: Math.min(...prices),
+              highPrice: Math.max(...prices),
+              offerCount: prices.length,
+              availability: vs.some((v) => v.availability === "in_stock")
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+            },
+          }
+        : {}),
+    };
+    return {
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(absImage
+          ? [
+              { property: "og:image", content: absImage },
+              { name: "twitter:image", content: absImage },
+            ]
+          : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
+    };
+  },
   component: ProductPage,
 });
 
