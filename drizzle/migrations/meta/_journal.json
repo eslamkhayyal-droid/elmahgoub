@@ -8,6 +8,13 @@
       "when": 1796131503984,
       "tag": "0000_lock_public_inquiry_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796131838432,
+      "tag": "0001_close_guest_settings_and_media_reads",
+      "breakpoints": true
     }
   ]
 }
