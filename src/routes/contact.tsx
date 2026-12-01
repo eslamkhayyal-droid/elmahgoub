@@ -16,8 +16,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { GOVERNORATES } from "@/lib/pricing";
-import { uploadMedia } from "@/lib/admin";
-import { submitInquiryFn } from "@/lib/inquiries.functions";
+import {
+  COMPLAINT_IMAGE_TYPES,
+  MAX_COMPLAINT_IMAGE_BYTES,
+  submitInquiryFn,
+  uploadComplaintImageFn,
+} from "@/lib/inquiries.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { useSettings } from "@/hooks/useSite";
 
@@ -61,14 +65,31 @@ function ContactPage() {
   const [kind, setKind] = useState("استفسار");
   const [imagePath, setImagePath] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const sendInquiry = useServerFn(submitInquiryFn);
+  const uploadImage = useServerFn(uploadComplaintImageFn);
 
   async function onPickImage(file: File | undefined) {
     if (!file) return;
     setUploading(true);
     try {
-      const path = await uploadMedia(file, "complaints");
+      if (!(file.type in COMPLAINT_IMAGE_TYPES)) {
+        throw new Error("الصور المسموحة: JPG أو PNG أو WebP");
+      }
+      if (file.size > MAX_COMPLAINT_IMAGE_BYTES) {
+        throw new Error("حجم الصورة أكبر من 5 ميجابايت");
+      }
+      const buf = new Uint8Array(await file.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < buf.length; i += 0x8000) {
+        bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      }
+      const b64 = btoa(bin);
+      const { path } = await uploadImage({
+        data: { content_type: file.type, data_base64: b64 },
+      });
+      setImagePreview(`data:${file.type};base64,${b64}`);
       setImagePath(path);
       toast.success("تم رفع الصورة");
     } catch (err) {
@@ -205,7 +226,7 @@ function ContactPage() {
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={(e) => onPickImage(e.target.files?.[0])}
               />
@@ -226,7 +247,7 @@ function ContactPage() {
                 <>
                   <div className="size-16 overflow-hidden rounded-md border border-border">
                     <MediaImage
-                      src={imagePath}
+                      src={imagePreview}
                       alt="صورة المشكلة"
                       className="size-full object-cover"
                     />
