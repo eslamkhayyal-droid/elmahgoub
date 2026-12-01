@@ -45,7 +45,7 @@ jobs:
           grep -q '"package_name": "com.elmahgoub.dairy"' android/app/google-services.json || { echo "::error::google-services.json is not for com.elmahgoub.dairy"; exit 1; }
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
