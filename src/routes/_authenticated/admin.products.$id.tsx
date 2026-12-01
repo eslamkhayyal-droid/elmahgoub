@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronRight, Plus, Star, Trash2, Upload } from "lucide-react";
+import { CaretRight, Plus, Star, Trash, UploadSimple } from "@phosphor-icons/react";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { MediaImage } from "@/components/site/MediaImage";
@@ -154,7 +154,7 @@ function ProductEditor() {
         <div className="flex gap-2">
           <Button variant="outline" asChild>
             <Link to="/admin/products">
-              <ChevronRight className="size-4" />
+              <CaretRight className="size-4" />
               رجوع
             </Link>
           </Button>
@@ -278,7 +278,7 @@ function ProductEditor() {
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-bold text-foreground">الصور</h2>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent">
-            <Upload className="size-4" />
+            <UploadSimple className="size-4" />
             رفع صورة
             <input
               type="file"
@@ -347,7 +347,7 @@ function ProductEditor() {
                       toast.success("تم حذف الصورة");
                     }}
                   >
-                    <Trash2 className="size-4 text-destructive" />
+                    <Trash className="size-4 text-destructive" />
                   </ConfirmButton>
                 </div>
               </div>
@@ -528,7 +528,7 @@ function VariantsSection({
                       await onChange();
                     }}
                   >
-                    <Trash2 className="size-4 text-destructive" />
+                    <Trash className="size-4 text-destructive" />
                   </ConfirmButton>
                 </div>
               </div>

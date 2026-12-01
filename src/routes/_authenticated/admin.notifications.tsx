@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Send, Bell, Smartphone, History } from "lucide-react";
+import { Bell, ClockCounterClockwise, DeviceMobile, PaperPlaneTilt } from "@phosphor-icons/react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,7 +62,7 @@ function AdminNotifications() {
           onClick={() => send.mutate()}
           disabled={!title.trim() || !body.trim() || send.isPending}
         >
-          <Send className="size-4" />
+          <PaperPlaneTilt className="size-4" />
           إرسال للكل
         </Button>
       }
@@ -112,7 +112,7 @@ function AdminNotifications() {
 
         <div className="space-y-4 rounded-lg border border-border bg-card p-5">
           <div className="flex items-center gap-2 text-primary">
-            <Smartphone className="size-5" />
+            <DeviceMobile className="size-5" />
             <h2 className="font-bold">تعليمات التطبيق</h2>
           </div>
           <ul className="list-disc space-y-2 pe-4 text-sm text-muted-foreground">
@@ -125,7 +125,7 @@ function AdminNotifications() {
 
       <div className="mt-8 space-y-4">
         <div className="flex items-center gap-2">
-          <History className="size-5 text-primary" />
+          <ClockCounterClockwise className="size-5 text-primary" />
           <h2 className="font-bold">سجل الإشعارات</h2>
         </div>
 

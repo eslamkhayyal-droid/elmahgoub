@@ -1,11 +1,12 @@
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 /**
  * Resolves an image reference that is either a full URL or a path inside the
- * private "media" bucket, then renders it. Falls back to an elegant monogram
- * placeholder when nothing is set — never a third-party brand image.
+ * private "media" bucket, then renders it. Shows a pulsing placeholder until
+ * the picture has loaded, and a quiet monogram when nothing is set.
  */
 export function useMediaUrl(reference: string | null | undefined) {
   return useQuery({
@@ -41,30 +42,45 @@ export function MediaImage({
   eager?: boolean;
   fallbackLabel?: string;
 }) {
-  const { data: url } = useMediaUrl(src);
+  const { data: url, isPending } = useMediaUrl(src);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  // The picture may finish loading before React attaches onLoad.
+  useEffect(() => {
+    setLoaded(!!imgRef.current?.complete && (imgRef.current?.naturalWidth ?? 0) > 0);
+  }, [url]);
+
+  if (src && isPending) {
+    return <div className={cn("animate-pulse bg-secondary", className)} aria-hidden />;
+  }
 
   if (!url) {
     return (
       <div
-        className={cn(
-          "flex items-center justify-center bg-cream text-primary/25",
-          className,
-        )}
+        className={cn("flex items-center justify-center bg-secondary text-foreground/20", className)}
         aria-label={alt}
         role="img"
       >
-        <span className="text-lg font-bold tracking-widest">{fallbackLabel}</span>
+        <span className="text-lg font-bold">{fallbackLabel}</span>
       </div>
     );
   }
 
   return (
     <img
+      ref={imgRef}
       src={url}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       decoding="async"
-      className={className}
+      onLoad={() => setLoaded(true)}
+      className={cn(
+        "bg-secondary transition-opacity duration-300",
+        !loaded && "animate-pulse",
+        className,
+      )}
     />
   );
 }

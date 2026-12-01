@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Save, Trash2, Upload } from "lucide-react";
+import { CaretLeft, CaretRight, FloppyDisk, Trash, UploadSimple } from "@phosphor-icons/react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useSettings } from "@/hooks/useSite";
 import { saveSettings, uploadMedia } from "@/lib/admin";
@@ -149,7 +149,7 @@ function AdminSettings() {
       description="بيانات الشركة وطرق التواصل والمحتوى العام."
       actions={
         <Button onClick={() => save.mutate()} disabled={save.isPending}>
-          <Save className="size-4" />
+          <FloppyDisk className="size-4" />
           حفظ
         </Button>
       }
@@ -333,7 +333,7 @@ function HeroSlidesPicker({
           disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
-          <Upload className="size-4" />
+          <UploadSimple className="size-4" />
           {busy ? "جارٍ الرفع..." : "إضافة صور"}
         </Button>
       </div>
@@ -357,7 +357,7 @@ function HeroSlidesPicker({
                     aria-label="تأخير"
                     onClick={() => move(i, 1)}
                   >
-                    <ChevronLeft className="size-4" />
+                    <CaretLeft className="size-4" />
                   </Button>
                   <Button
                     type="button"
@@ -366,7 +366,7 @@ function HeroSlidesPicker({
                     aria-label="تقديم"
                     onClick={() => move(i, -1)}
                   >
-                    <ChevronRight className="size-4" />
+                    <CaretRight className="size-4" />
                   </Button>
                   <Button
                     type="button"
@@ -375,7 +375,7 @@ function HeroSlidesPicker({
                     aria-label="حذف"
                     onClick={() => onChange(values.filter((_, idx) => idx !== i))}
                   >
-                    <Trash2 className="size-4" />
+                    <Trash className="size-4" />
                   </Button>
                 </div>
               </div>

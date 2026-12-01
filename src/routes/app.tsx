@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Smartphone, Bell, Download, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Bell, DeviceMobile, DownloadSimple } from "@phosphor-icons/react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Button } from "@/components/ui/button";
 
@@ -29,9 +29,9 @@ function AppDownloadPage() {
       <section className="container-page section-y">
         <div className="mx-auto max-w-2xl text-center">
           <div className="mx-auto flex size-20 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <Smartphone className="size-10" />
+            <DeviceMobile className="size-10" />
           </div>
-          <h1 className="mt-6 text-3xl font-extrabold text-foreground sm:text-4xl">
+          <h1 className="mt-6 text-3xl font-bold text-foreground sm:text-4xl">
             تطبيق المحجوب لمنتجات الألبان
           </h1>
           <p className="mt-4 text-muted-foreground">
@@ -41,7 +41,7 @@ function AppDownloadPage() {
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button size="lg" className="gap-2" disabled>
-              <Download className="size-5" />
+              <DownloadSimple className="size-5" />
               التطبيق قيد التجهيز
             </Button>
             <Button asChild size="lg" variant="outline" className="gap-2">
@@ -61,7 +61,7 @@ function AppDownloadPage() {
           <div className="mt-12 grid gap-6 sm:grid-cols-3">
             {[
               {
-                icon: Smartphone,
+                icon: DeviceMobile,
                 title: "تصفح سريع",
                 desc: "واجهة مخصصة للهاتف تعرض كل المنتجات والأقسام.",
               },
@@ -71,14 +71,14 @@ function AppDownloadPage() {
                 desc: "أول من يعلم بالعروض والمنتجات الجديدة والخصومات.",
               },
               {
-                icon: Download,
+                icon: DownloadSimple,
                 title: "تحديث تلقائي",
                 desc: "المحتوى يتحديث من الموقع مباشرة بدون إعادة التثبيت.",
               },
             ].map((f) => (
               <div
                 key={f.title}
-                className="rounded-xl border border-border bg-card p-5 text-center"
+                className="surface-card p-6 text-center"
               >
                 <f.icon className="mx-auto size-8 text-primary" />
                 <h3 className="mt-3 font-bold text-foreground">{f.title}</h3>

@@ -6,12 +6,15 @@
 
 /*
  * Design system — المحجوب لمنتجات الألبان
- * Warm cream + deep natural green + subtle gold. Arabic-first RTL.
+ * Light cream base, white surfaces, deep green as the only accent. Flat
+ * surfaces with a faint grain, no background gradients. Arabic-first RTL.
  */
 
 @theme inline {
-  --font-sans: "Cairo", system-ui, sans-serif;
-  --font-display: "Cairo", system-ui, sans-serif;
+  --font-sans: "Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Manrope", "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -68,7 +71,7 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.99 0.006 95);
+  --background: oklch(0.975 0.012 92);
   --foreground: oklch(0.24 0.02 150);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0.02 150);
@@ -76,18 +79,18 @@
   --popover-foreground: oklch(0.24 0.02 150);
   --primary: oklch(0.38 0.078 152);
   --primary-foreground: oklch(0.98 0.008 95);
-  --secondary: oklch(0.955 0.014 92);
+  --secondary: oklch(0.945 0.016 92);
   --secondary-foreground: oklch(0.32 0.04 152);
-  --muted: oklch(0.962 0.01 92);
-  --muted-foreground: oklch(0.5 0.02 140);
+  --muted: oklch(0.945 0.014 92);
+  --muted-foreground: oklch(0.46 0.02 140);
   --accent: oklch(0.94 0.024 145);
   --accent-foreground: oklch(0.32 0.05 152);
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.98 0.008 95);
-  --border: oklch(0.9 0.012 95);
+  --border: oklch(0.895 0.014 92);
   --input: oklch(0.9 0.012 95);
   --ring: oklch(0.38 0.078 152);
-  --cream: oklch(0.968 0.018 90);
+  --cream: oklch(0.955 0.018 90);
   --gold: oklch(0.72 0.1 82);
   --gold-foreground: oklch(0.25 0.03 80);
   --success: oklch(0.55 0.12 152);
@@ -141,13 +144,30 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01";
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Faint paper grain so flat surfaces do not look sterile. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  body > * {
+    position: relative;
+    z-index: 1;
   }
 
   h1,
@@ -155,7 +175,17 @@
   h3,
   h4 {
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
 }
 
@@ -167,42 +197,52 @@
 }
 
 @utility section-y {
-  padding-block: 2.5rem;
+  padding-block: 3rem;
 }
 
 @media (min-width: 640px) {
   .section-y {
-    padding-block: 3.5rem;
+    padding-block: 5rem;
   }
 }
 
 @utility chip {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-  background-color: color-mix(in oklab, var(--color-cream) 70%, transparent);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-secondary);
   padding-inline: 0.5rem;
   padding-block: 0.125rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
   color: var(--color-muted-foreground);
   white-space: nowrap;
 }
 
-
+/* Cards are a plain white surface on the cream page: no border, no shadow. */
 @utility surface-card {
   background-color: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-xl);
+}
+
+/* Heading gradient (text only), dark to soft, left to right. */
+@utility heading-gradient {
+  background-image: linear-gradient(
+    to right,
+    var(--color-foreground),
+    color-mix(in oklab, var(--color-foreground) 62%, var(--color-background))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 @utility eyebrow {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--color-gold);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
 }
 
 @keyframes hero-kenburns {
@@ -214,42 +254,32 @@
   }
 }
 
-@keyframes hero-float {
-  0%,
-  100% {
+@utility hero-kenburns {
+  animation: hero-kenburns 12s var(--ease-brand) forwards;
+}
+
+@keyframes menu-link-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
-  50% {
-    transform: translateY(-8px);
-  }
 }
 
-@utility hero-kenburns {
-  animation: hero-kenburns 12s ease-out forwards;
-}
-
-@utility hero-float {
-  animation: hero-float 5s ease-in-out infinite;
-}
-
-@utility hero-glow {
-  background:
-    radial-gradient(
-      42rem 26rem at 85% 10%,
-      color-mix(in oklab, var(--color-primary) 12%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      34rem 22rem at 10% 90%,
-      color-mix(in oklab, var(--color-gold) 16%, transparent),
-      transparent 70%
-    );
+@utility menu-link-in {
+  animation: menu-link-in 500ms var(--ease-brand) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .hero-kenburns,
-  .hero-float {
+  .menu-link-in {
     animation: none !important;
   }
 }
-

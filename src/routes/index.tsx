@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Leaf, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ProductCard } from "@/components/site/ProductCard";
 import { MediaImage } from "@/components/site/MediaImage";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "المحجوب لمنتجات الألبان — زبادي، جبن، أرز بلبن، قشطة وحلويات طازجة بأوزان وأسعار متعددة. تصفح المنتجات واطلب عبر واتساب.",
+          "المحجوب لمنتجات الألبان: زبادي، جبن، أرز بلبن، قشطة وحلويات طازجة بأوزان وأسعار متعددة. تصفح المنتجات واطلب عبر واتساب.",
       },
       { property: "og:title", content: "المحجوب لمنتجات الألبان" },
       {
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/")({
               url: "https://www.elmahgoubdairy.com/",
               logo: "https://www.elmahgoubdairy.com/icon-512.png",
               description:
-                "المحجوب لمنتجات الألبان — زبادي وجبن وأرز بلبن وقشطة وحلويات طازجة تُصنع يوميًا في مصر.",
+                "المحجوب لمنتجات الألبان: زبادي وجبن وأرز بلبن وقشطة وحلويات طازجة تُصنع يوميًا في مصر.",
               areaServed: "EG",
             },
             {
@@ -81,11 +81,11 @@ function SectionHeading({
   action?: { to: string; label: string };
 }) {
   return (
-    <Reveal className="mb-6 sm:mb-7">
+    <Reveal className="mb-6 sm:mb-8">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="eyebrow">{eyebrow}</p>
-          <h2 className="mt-1 text-xl font-bold text-foreground sm:text-3xl">{title}</h2>
+          <h2 className="mt-1 text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
         </div>
         {action && (
           <Button asChild variant="ghost" className="hidden gap-1 text-primary sm:inline-flex">
@@ -99,7 +99,7 @@ function SectionHeading({
       {action && (
         <Link
           to={action.to}
-          className="mt-2 inline-flex items-center gap-1 py-1 text-xs font-semibold text-primary sm:hidden"
+          className="mt-2 inline-flex items-center gap-1 py-1 text-sm font-semibold text-primary sm:hidden"
         >
           {action.label}
           <ArrowLeft className="size-3.5" />
@@ -149,77 +149,60 @@ function HomePage() {
   return (
     <SiteShell>
       {/* HERO */}
-      <section className="relative overflow-hidden bg-cream">
-        <div className="pointer-events-none absolute inset-0 hero-glow" />
-        <div className="container-page relative grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-20">
-          <div>
-            {[
-              <p key="eyebrow" className="eyebrow">
-                منتجات ألبان مصرية
-              </p>,
-              <h1
-                key="h1"
-                className="mt-3 text-3xl font-extrabold leading-[1.25] text-foreground sm:text-4xl lg:text-5xl"
+      <section className="container-page grid items-center gap-12 pb-8 pt-12 lg:grid-cols-2 lg:gap-16 lg:pb-12 lg:pt-20">
+        <div className="max-w-[680px]">
+          {[
+            <p key="eyebrow" className="eyebrow">
+              منتجات ألبان مصرية
+            </p>,
+            <h1
+              key="h1"
+              className="heading-gradient mt-4 pb-2 text-4xl font-bold leading-tight sm:text-5xl sm:leading-tight lg:text-6xl lg:leading-tight"
+            >
+              {hero("headline") || "جودة الألبان التي تثق بها"}
+            </h1>,
+            <p key="sub" className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {hero("subheadline") ||
+                "منتجات ألبان وحلويات طازجة تُصنع يوميًا بخبرة مصرية أصيلة، من المزرعة إلى مائدتك."}
+            </p>,
+            <div key="cta" className="mt-8 flex flex-wrap items-center gap-6">
+              <Button asChild size="lg">
+                <Link to="/products">{hero("primary_cta") || "تصفح المنتجات"}</Link>
+              </Button>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 text-base font-semibold text-foreground transition-colors duration-300 hover:text-primary"
               >
-                {hero("headline") || "جودة الألبان التي تثق بها"}
-              </h1>,
-              <p key="sub" className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-                {hero("subheadline") ||
-                  "منتجات ألبان وحلويات طازجة تُصنع يوميًا بخبرة مصرية أصيلة، من المزرعة إلى مائدتك."}
-              </p>,
-              <div key="cta" className="mt-7 flex flex-wrap gap-3">
-                <Button asChild size="lg">
-                  <Link to="/products">{hero("primary_cta") || "تصفح المنتجات"}</Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link to="/contact">{hero("secondary_cta") || "تواصل معنا"}</Link>
-                </Button>
-              </div>,
-              <div
-                key="features"
-                className="mt-9 grid grid-cols-3 gap-4 border-t border-border pt-6 text-sm"
-              >
-                {[
-                  { icon: Leaf, label: "طازج يوميًا" },
-                  { icon: ShieldCheck, label: "جودة موثوقة" },
-                  { icon: Truck, label: "توزيع للمحلات" },
-                ].map(({ icon: Icon, label }) => (
-                  <div key={label} className="flex items-center gap-2 text-muted-foreground">
-                    <Icon className="size-4 shrink-0 text-primary" />
-                    <span className="text-xs font-semibold sm:text-sm">{label}</span>
-                  </div>
-                ))}
-              </div>,
-            ].map((node, i) => (
-              <div
-                key={i}
-                className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-700"
-                style={{ animationDelay: `${i * 120}ms` }}
-              >
-                {node}
-              </div>
-            ))}
-          </div>
+                {hero("secondary_cta") || "تواصل معنا"}
+                <ArrowLeft className="size-4" />
+              </Link>
+            </div>,
+          ].map((node, i) => (
+            <div
+              key={i}
+              className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-700 ease-brand"
+              style={{ animationDelay: `${i * 120}ms` }}
+            >
+              {node}
+            </div>
+          ))}
 
-          <div className="animate-in fade-in zoom-in-95 fill-mode-both duration-1000">
-            <HeroSlider slides={slides} fallbackSrc={heroImage} alt="منتجات المحجوب للألبان" />
-          </div>
+          {stats.length > 0 && (
+            <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-border pt-8 sm:grid-cols-4">
+              {stats.map((st, i) => (
+                <Reveal key={st.label} delay={i * 80}>
+                  <p className="text-2xl font-bold text-foreground sm:text-3xl">{st.value}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{st.label}</p>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="animate-in fade-in fill-mode-both duration-700 ease-brand">
+          <HeroSlider slides={slides} fallbackSrc={heroImage} alt="منتجات المحجوب للألبان" />
         </div>
       </section>
-
-
-      {stats.length > 0 && (
-        <section className="border-y border-border bg-background">
-          <div className="container-page grid grid-cols-2 gap-6 py-8 sm:grid-cols-4">
-            {stats.map((s, i) => (
-              <Reveal key={s.label} delay={i * 80} className="text-center">
-                <p className="text-2xl font-extrabold text-primary">{s.value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* NEW */}
       {newest.length > 0 && (
@@ -234,28 +217,31 @@ function HomePage() {
       )}
 
       {/* BEST SELLERS */}
-      <section className="bg-cream">
-        <div className="container-page section-y">
+      {(isLoading || bestSellers.length > 0) && (
+        <section className="container-page section-y">
           <SectionHeading
             eyebrow="اختيارات عملائنا"
             title="الأكثر مبيعًا"
             action={{ to: "/best-sellers", label: "عرض الكل" }}
           />
           {isLoading ? (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-72 w-full rounded-lg" />
+                <div key={i} className="surface-card overflow-hidden">
+                  <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                  <div className="space-y-2 p-4">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-6 w-24" />
+                  </div>
+                </div>
               ))}
             </div>
-          ) : bestSellers.length ? (
-            <ProductGrid items={bestSellers} currency={currency} />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              لم يتم تحديد منتجات كأكثر مبيعًا بعد — يمكن ضبط ذلك من لوحة التحكم.
-            </p>
+            <ProductGrid items={bestSellers} currency={currency} />
           )}
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* FEATURED */}
       {featured.length > 0 && (
@@ -266,65 +252,70 @@ function HomePage() {
       )}
 
       {/* CATEGORIES */}
-      <section className="bg-cream">
-        <div className="container-page section-y">
-        <SectionHeading
-          eyebrow="تصفح حسب القسم"
-          title="أقسام منتجاتنا"
-          action={{ to: "/categories", label: "كل الأقسام" }}
-        />
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-          {(categories ?? []).map((c, i) => (
-            <Reveal key={c.id} delay={(i % 4) * 80} className="h-full">
-              <Link
-                to="/products"
-                search={{ category: c.slug }}
-                className="group flex h-full flex-col overflow-hidden surface-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-raised"
-              >
-                <div className="overflow-hidden">
-                  <MediaImage
-                    src={c.image_url}
-                    alt={c.name}
-                    className="aspect-[5/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
-                  />
-                </div>
-                <div className="p-3 sm:p-4">
-                  <h3 className="text-sm font-bold text-foreground sm:text-base">{c.name}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                    {c.description}
-                  </p>
-                  <p className="mt-2 text-xs font-semibold text-primary">
-                    {countByCategory(c.id)} منتج
-                  </p>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-
+      {(categories ?? []).length > 0 && (
+        <section className="container-page section-y">
+          <SectionHeading
+            eyebrow="تصفح حسب القسم"
+            title="أقسام منتجاتنا"
+            action={{ to: "/categories", label: "كل الأقسام" }}
+          />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+            {(categories ?? []).map((c, i) => (
+              <Reveal key={c.id} delay={(i % 4) * 80} className="h-full">
+                <Link
+                  to="/products"
+                  search={{ category: c.slug }}
+                  className="group flex h-full flex-col overflow-hidden surface-card transition-transform duration-500 ease-brand hover:-translate-y-1 active:scale-[0.98]"
+                >
+                  <div className="overflow-hidden">
+                    <MediaImage
+                      src={c.image_url}
+                      alt={c.name}
+                      className="aspect-[5/3] w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-3 sm:p-4">
+                    <h3 className="text-sm font-semibold text-foreground sm:text-base">{c.name}</h3>
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      {c.description}
+                    </p>
+                    <p className="mt-2 text-xs font-medium text-muted-foreground">
+                      {countByCategory(c.id)} منتج
+                    </p>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* CTA */}
+      {/* CONTACT */}
       <section className="container-page section-y">
-        <div className="rounded-xl bg-primary px-6 py-12 text-center text-primary-foreground">
-          <h2 className="text-2xl font-bold sm:text-3xl">عندك استفسار أو شكوى؟</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm opacity-90">
-            فريق خدمة العملاء جاهز للرد على استفساراتك ومعالجة أي شكوى، ويمكنك إرفاق
-            صورة توضح المشكلة.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" variant="secondary">
-              <Link to="/contact">استفسار أو شكوى</Link>
-            </Button>
-            <WhatsAppButton
-              size="lg"
-              variant="outline"
-              className="bg-transparent text-primary-foreground"
-              message="مرحبًا، لدي استفسار بخصوص منتجاتكم."
-            />
+        <Reveal>
+          <div className="surface-card grid gap-6 p-6 sm:p-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+                عندك استفسار أو شكوى؟
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                اكتب لنا المشكلة وأرفق صورة توضحها، وخدمة العملاء ترد عليك على رقمك.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button asChild size="lg">
+                <Link to="/contact">أرسل استفسارك</Link>
+              </Button>
+              <WhatsAppButton
+                size="lg"
+                variant="link"
+                className="px-0"
+                label="أو راسلنا على واتساب"
+                message="مرحبًا، لدي استفسار بخصوص منتجاتكم."
+              />
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </SiteShell>
   );

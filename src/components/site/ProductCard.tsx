@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { MediaImage } from "./MediaImage";
 import { cn } from "@/lib/utils";
@@ -40,51 +40,41 @@ export function ProductCard({
       to="/product/$slug"
       params={{ slug: product.slug }}
       onClick={() => trackEvent("product_click", { product_id: product.id })}
-      className="group flex flex-col overflow-hidden surface-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-raised"
+      className="group flex flex-col overflow-hidden surface-card transition-transform duration-500 ease-brand hover:-translate-y-1 active:scale-[0.98]"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-cream">
+      <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
         <MediaImage
           src={cover}
           alt={product.name}
           className={cn(
-            "size-full object-cover transition-transform duration-500 group-hover:scale-[1.06]",
+            "size-full object-cover transition-transform duration-500 ease-brand group-hover:scale-105",
             soldOut && "opacity-70 saturate-50",
           )}
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-foreground/25 to-transparent" />
 
         <div className="absolute start-2 top-2 flex flex-col items-start gap-1 sm:start-3 sm:top-3">
-          {product.is_new && (
-            <Badge className="bg-gold/90 text-gold-foreground text-[10px] backdrop-blur sm:text-xs">
-              جديد
-            </Badge>
-          )}
-          {product.is_best_seller && (
-            <Badge className="bg-primary/90 text-[10px] backdrop-blur sm:text-xs">
-              الأكثر مبيعًا
-            </Badge>
-          )}
+          {product.is_new && <Badge variant="secondary">جديد</Badge>}
+          {product.is_best_seller && <Badge variant="secondary">الأكثر مبيعًا</Badge>}
         </div>
 
         {discount > 0 && (
-          <div className="absolute end-2 top-2 grid size-11 place-items-center rounded-full bg-destructive text-destructive-foreground shadow-raised sm:end-3 sm:top-3 sm:size-12">
-            <span className="text-sm font-extrabold leading-none">{discount}%</span>
-            <span className="text-[9px] font-semibold leading-none">خصم</span>
-          </div>
+          <span className="absolute end-2 top-2 rounded-md bg-destructive px-2 py-1 text-xs font-bold text-destructive-foreground sm:end-3 sm:top-3">
+            خصم {discount}%
+          </span>
         )}
 
         {soldOut && (
-          <span className="absolute inset-x-0 bottom-0 bg-foreground/80 py-1.5 text-center text-[11px] font-semibold text-background backdrop-blur-sm sm:text-xs">
+          <span className="absolute inset-x-0 bottom-0 bg-foreground/80 py-1 text-center text-xs font-semibold text-background">
             {AVAILABILITY_LABEL[availability]}
           </span>
         )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-        <span className="truncate text-[10px] font-semibold text-muted-foreground sm:text-[11px]">
+        <span className="truncate text-xs font-medium text-muted-foreground">
           {product.categories?.name ?? ""}
         </span>
-        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-foreground sm:text-base">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground sm:text-base">
           {product.name}
         </h3>
 
@@ -102,12 +92,12 @@ export function ProductCard({
         <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 pt-2">
           <div className="min-w-0">
             {product.price_hidden || from === null ? (
-              <span className="text-sm font-bold text-primary">اتصل بنا لمعرفة السعر</span>
+              <span className="text-sm font-semibold text-primary">اتصل بنا لمعرفة السعر</span>
             ) : (
               <>
-                <span className="block text-[10px] text-muted-foreground">ابتداءً من</span>
-                <span className="flex flex-wrap items-baseline gap-1.5">
-                  <span className="text-lg font-extrabold text-primary sm:text-xl">
+                <span className="block text-xs text-muted-foreground">ابتداءً من</span>
+                <span className="flex flex-wrap items-baseline gap-2">
+                  <span className="text-lg font-bold text-foreground sm:text-xl">
                     {formatPrice(from, currency)}
                   </span>
                   {oldPrice !== null && (
@@ -119,10 +109,7 @@ export function ProductCard({
               </>
             )}
           </div>
-          <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary">
-            عرض
-            <ArrowLeft className="size-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
-          </span>
+          <ArrowLeft aria-hidden className="size-4 shrink-0 text-primary transition-transform duration-500 ease-brand group-hover:-translate-x-1" />
         </div>
       </div>
     </Link>

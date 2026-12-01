@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Leaf, ShieldCheck, Factory, HeartHandshake } from "lucide-react";
+import { Factory, Handshake, Leaf, ShieldCheck } from "@phosphor-icons/react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { MediaImage } from "@/components/site/MediaImage";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/about")({
         content:
           "تعرّف على المحجوب لمنتجات الألبان: شركة مصرية متخصصة في تصنيع منتجات الألبان والحلويات الطازجة.",
       },
-      { property: "og:title", content: "من نحن — المحجوب لمنتجات الألبان" },
+      { property: "og:title", content: "من نحن | المحجوب لمنتجات الألبان" },
       {
         property: "og:description",
         content: "شركة مصرية متخصصة في تصنيع منتجات الألبان والحلويات الطازجة.",
@@ -30,7 +30,7 @@ const VALUES = [
   { icon: Leaf, title: "طزاجة يومية", text: "إنتاج يومي من لبن طازج دون إضافات غير ضرورية." },
   { icon: ShieldCheck, title: "جودة ثابتة", text: "معايير تصنيع منضبطة في كل دفعة إنتاج." },
   { icon: Factory, title: "قدرة إنتاجية", text: "أوزان وعبوات متعددة تناسب الأفراد والمحلات." },
-  { icon: HeartHandshake, title: "خدمة قريبة", text: "تواصل مباشر وسريع عبر الهاتف وواتساب." },
+  { icon: Handshake, title: "خدمة قريبة", text: "تواصل مباشر وسريع عبر الهاتف وواتساب." },
 ];
 
 function AboutPage() {
@@ -40,7 +40,7 @@ function AboutPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="pt-4">
         <div className="container-page py-8">
           <p className="eyebrow">تعرّف علينا</p>
           <h1 className="mt-1 text-3xl font-bold text-foreground">من نحن</h1>
@@ -63,7 +63,7 @@ function AboutPage() {
           <MediaImage
             src={heroImageUrl}
             alt="منتجات ألبان طازجة"
-            className="aspect-[4/3] w-full rounded-xl object-cover shadow-soft"
+            className="aspect-[4/3] w-full rounded-2xl object-cover"
           />
         ) : (
           <img
@@ -72,12 +72,12 @@ function AboutPage() {
             width={1600}
             height={1200}
             loading="lazy"
-            className="aspect-[4/3] w-full rounded-xl object-cover shadow-soft"
+            className="aspect-[4/3] w-full rounded-2xl object-cover"
           />
         )}
       </section>
 
-      <section className="bg-cream">
+      <section>
         <div className="container-page section-y grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {VALUES.map(({ icon: Icon, title, text }) => (
             <div key={title} className="surface-card p-6">

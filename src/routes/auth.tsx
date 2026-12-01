@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2, LogIn } from "lucide-react";
+import { CircleNotch, SignIn } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
 
 import { Button } from "@/components/ui/button";
@@ -105,7 +105,7 @@ function AuthPage() {
                   setPassword={setPassword}
                 />
                 <Button type="submit" className="w-full gap-2" disabled={busy}>
-                  {busy ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
+                  {busy ? <CircleNotch className="size-4 animate-spin" /> : <SignIn className="size-4" />}
                   دخول
                 </Button>
               </form>
@@ -120,7 +120,7 @@ function AuthPage() {
                   setPassword={setPassword}
                 />
                 <Button type="submit" className="w-full" disabled={busy}>
-                  {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+                  {busy ? <CircleNotch className="size-4 animate-spin" /> : null}
                   إنشاء حساب
                 </Button>
                 <p className="text-xs text-muted-foreground">

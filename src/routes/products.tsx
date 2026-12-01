@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "@phosphor-icons/react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/products")({
       {
         name: "description",
         content:
-          "تصفح كل منتجات المحجوب: زبادي، جبن، أرز بلبن، حلو، حلويات وكيك، قشطة — بأوزان وأسعار متعددة.",
+          "تصفح كل منتجات المحجوب: زبادي، جبن، أرز بلبن، حلو، حلويات وكيك، قشطة، بأوزان وأسعار متعددة.",
       },
       { property: "og:title", content: "منتجات المحجوب لمنتجات الألبان" },
       {
@@ -110,18 +110,18 @@ function ProductsPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="pt-4">
         <div className="container-page py-8">
           <p className="eyebrow">الكتالوج</p>
           <h1 className="mt-1 text-3xl font-bold text-foreground">المنتجات</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            كل منتج متاح بأكثر من وزن وسعر — اختر ما يناسبك.
+            كل منتج متاح بأكثر من وزن وسعر، اختر ما يناسبك.
           </p>
         </div>
       </div>
 
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[260px_1fr]">
-        <aside className="space-y-5 self-start rounded-lg border border-border bg-card p-5 lg:sticky lg:top-24">
+        <aside className="space-y-5 self-start surface-card p-5 lg:sticky lg:top-24">
           <div className="flex items-center gap-2 text-sm font-bold text-foreground">
             <SlidersHorizontal className="size-4 text-primary" />
             تصفية النتائج

@@ -10,9 +10,9 @@ export const Route = createFileRoute("/best-sellers")({
       { title: "الأكثر مبيعًا | المحجوب لمنتجات الألبان" },
       {
         name: "description",
-        content: "أكثر منتجات المحجوب طلبًا من عملائنا — زبادي وجبن وقشطة وحلويات طازجة.",
+        content: "أكثر منتجات المحجوب طلبًا من عملائنا: زبادي وجبن وقشطة وحلويات طازجة.",
       },
-      { property: "og:title", content: "الأكثر مبيعًا — المحجوب لمنتجات الألبان" },
+      { property: "og:title", content: "الأكثر مبيعًا | المحجوب لمنتجات الألبان" },
       { property: "og:description", content: "تعرف على المنتجات الأكثر طلبًا لدى عملائنا." },
     ],
   }),
@@ -26,7 +26,7 @@ function BestSellersPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="pt-4">
         <div className="container-page py-8">
           <p className="eyebrow">اختيارات عملائنا</p>
           <h1 className="mt-1 text-3xl font-bold text-foreground">الأكثر مبيعًا</h1>

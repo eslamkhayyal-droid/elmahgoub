@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Trash2, Plus, Save } from "lucide-react";
+import { FloppyDisk, Plus, Trash } from "@phosphor-icons/react";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -215,12 +215,12 @@ function CategoryForm({
             title={deleteTitle ?? "حذف هذا القسم؟"}
             onConfirm={onDelete}
           >
-            <Trash2 className="size-4" />
+            <Trash className="size-4" />
             حذف
           </ConfirmButton>
         ) : null}
         <Button onClick={onSave} disabled={saving || !draft.name || !draft.slug}>
-          <Save className="size-4" />
+          <FloppyDisk className="size-4" />
           حفظ
         </Button>
       </div>

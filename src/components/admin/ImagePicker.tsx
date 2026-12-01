@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Trash2, Upload } from "lucide-react";
+import { Trash, UploadSimple } from "@phosphor-icons/react";
 import { uploadMedia } from "@/lib/admin";
 import { MediaImage } from "@/components/site/MediaImage";
 import { Button } from "@/components/ui/button";
@@ -59,12 +59,12 @@ export function ImagePicker({
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            <Upload className="size-4" />
+            <UploadSimple className="size-4" />
             {busy ? "جارٍ الرفع..." : "رفع صورة"}
           </Button>
           {value ? (
             <Button type="button" variant="ghost" size="sm" onClick={() => onChange("")}>
-              <Trash2 className="size-4" />
+              <Trash className="size-4" />
               إزالة
             </Button>
           ) : null}

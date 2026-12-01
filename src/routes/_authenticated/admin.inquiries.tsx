@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Phone, MessageCircle, Trash2 } from "lucide-react";
+import { Phone, Trash, WhatsappLogo } from "@phosphor-icons/react";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { MediaImage, useMediaUrl } from "@/components/site/MediaImage";
@@ -123,7 +123,7 @@ function AdminInquiries() {
                       rel="noreferrer"
                       aria-label="واتساب"
                     >
-                      <MessageCircle className="size-4" />
+                      <WhatsappLogo className="size-4" />
                     </a>
                   </Button>
                   <ConfirmButton
@@ -133,7 +133,7 @@ function AdminInquiries() {
                     title="حذف هذا الاستفسار؟"
                     onConfirm={() => remove.mutate(q.id)}
                   >
-                    <Trash2 className="size-4" />
+                    <Trash className="size-4" />
                   </ConfirmButton>
                 </div>
               </div>

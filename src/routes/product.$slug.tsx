@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronLeft } from "lucide-react";
+import { CaretLeft, Check } from "@phosphor-icons/react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { MediaImage } from "@/components/site/MediaImage";
 import { WhatsAppButton } from "@/components/site/WhatsApp";
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/product/$slug")({
     const desc = (
       p?.short_description ||
       p?.description ||
-      `${name} من المحجوب لمنتجات الألبان — اختر الوزن المناسب واطلب مباشرة عبر واتساب.`
+      `${name} من المحجوب لمنتجات الألبان. اختر الوزن المناسب واطلب مباشرة عبر واتساب.`
     ).slice(0, 160);
     const image = p?.product_images?.[0]?.image_url;
     const absImage = image && /^https:\/\//.test(image) ? image : undefined;
@@ -149,21 +149,21 @@ function ProductPage() {
   const discount = selected ? discountPercent(selected) : 0;
 
   const message = `مرحبًا، أود الاستفسار عن: ${product.name}${
-    selected ? ` — الوزن: ${variantLabel(selected)}` : ""
+    selected ? `، الوزن: ${variantLabel(selected)}` : ""
   }`;
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="pt-4">
         <div className="container-page flex items-center gap-2 py-4 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-primary">
             الرئيسية
           </Link>
-          <ChevronLeft className="size-4 rotate-180" />
+          <CaretLeft className="size-4 rotate-180" />
           <Link to="/products" className="hover:text-primary">
             المنتجات
           </Link>
-          <ChevronLeft className="size-4 rotate-180" />
+          <CaretLeft className="size-4 rotate-180" />
           <span className="text-foreground">{product.name}</span>
         </div>
       </div>
@@ -178,7 +178,7 @@ function ProductPage() {
             </span>
             <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{product.name}</h1>
             <div className="flex flex-wrap gap-2">
-              {product.is_new && <Badge className="bg-gold text-gold-foreground">جديد</Badge>}
+              {product.is_new && <Badge variant="secondary">جديد</Badge>}
               {product.is_best_seller && <Badge>الأكثر مبيعًا</Badge>}
               {discount > 0 && <Badge variant="destructive">خصم {discount}%</Badge>}
             </div>
@@ -307,7 +307,7 @@ function Gallery({
 
   return (
     <div className="space-y-3">
-      <div className="aspect-square overflow-hidden rounded-xl border border-border bg-cream">
+      <div className="aspect-square overflow-hidden rounded-2xl bg-secondary">
         <MediaImage src={active} alt={alt} className="size-full object-cover" eager />
       </div>
       {images.length > 1 && (

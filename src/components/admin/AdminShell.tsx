@@ -1,26 +1,17 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  LayoutDashboard,
-  Boxes,
-  LayoutGrid,
-  MessageSquare,
-  Settings,
-  LogOut,
-  ExternalLink,
-  Bell,
-} from "lucide-react";
+import { ArrowSquareOut, Bell, ChatText, Gear, GridFour, Package, SignOut, SquaresFour } from "@phosphor-icons/react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 const NAV = [
-  { to: "/admin", label: "نظرة عامة", icon: LayoutDashboard, exact: true },
-  { to: "/admin/products", label: "المنتجات", icon: Boxes, exact: false },
-  { to: "/admin/categories", label: "الأقسام", icon: LayoutGrid, exact: false },
-  { to: "/admin/inquiries", label: "الاستفسارات", icon: MessageSquare, exact: false },
+  { to: "/admin", label: "نظرة عامة", icon: SquaresFour, exact: true },
+  { to: "/admin/products", label: "المنتجات", icon: Package, exact: false },
+  { to: "/admin/categories", label: "الأقسام", icon: GridFour, exact: false },
+  { to: "/admin/inquiries", label: "الاستفسارات", icon: ChatText, exact: false },
   { to: "/admin/notifications", label: "الإشعارات", icon: Bell, exact: false },
-  { to: "/admin/settings", label: "الإعدادات", icon: Settings, exact: false },
+  { to: "/admin/settings", label: "الإعدادات", icon: Gear, exact: false },
 ] as const;
 
 export function AdminShell({
@@ -45,8 +36,8 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="border-b border-border bg-background">
+    <div className="min-h-dvh bg-background">
+      <header className="border-b border-border bg-card">
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
@@ -57,12 +48,12 @@ export function AdminShell({
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild>
               <Link to="/">
-                <ExternalLink className="size-4" />
+                <ArrowSquareOut className="size-4" />
                 الموقع
               </Link>
             </Button>
             <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="size-4" />
+              <SignOut className="size-4" />
               خروج
             </Button>
           </div>
@@ -70,15 +61,15 @@ export function AdminShell({
       </header>
 
       <div className="container-page grid gap-6 py-6 lg:grid-cols-[220px_1fr]">
-        <aside className="self-start rounded-lg border border-border bg-card p-2 lg:sticky lg:top-6">
+        <aside className="self-start rounded-xl bg-card p-2 lg:sticky lg:top-6">
           <nav className="flex gap-1 overflow-x-auto lg:flex-col">
             {NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 activeOptions={{ exact: item.exact }}
-                activeProps={{ className: "bg-accent text-primary" }}
-                className="flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
+                activeProps={{ className: "bg-secondary text-primary" }}
+                className="flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <item.icon className="size-4" />
                 {item.label}

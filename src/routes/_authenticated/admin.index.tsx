@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Boxes, LayoutGrid, MessageSquare, Eye } from "lucide-react";
+import { ChatText, Eye, GridFour, Package } from "@phosphor-icons/react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useCategories, useProducts } from "@/hooks/useSite";
 import { fetchAnalyticsSummary, fetchInquiries } from "@/lib/admin";
@@ -39,9 +39,9 @@ function AdminOverview() {
   ).length;
 
   const stats = [
-    { label: "المنتجات", value: products?.length ?? 0, icon: Boxes },
-    { label: "الأقسام", value: categories?.length ?? 0, icon: LayoutGrid },
-    { label: "الاستفسارات", value: inquiries?.length ?? 0, icon: MessageSquare },
+    { label: "المنتجات", value: products?.length ?? 0, icon: Package },
+    { label: "الأقسام", value: categories?.length ?? 0, icon: GridFour },
+    { label: "الاستفسارات", value: inquiries?.length ?? 0, icon: ChatText },
     {
       label: "مشاهدات المنتجات",
       value: (events ?? []).filter((e) => e.event_type === "product_view").length,

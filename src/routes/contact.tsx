@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Loader2, Phone, MapPin, Mail, Upload, Trash2 } from "lucide-react";
+import { CircleNotch, Envelope, MapPin, Phone, Trash, UploadSimple } from "@phosphor-icons/react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { MediaImage } from "@/components/site/MediaImage";
 import { Button } from "@/components/ui/button";
@@ -146,7 +146,7 @@ function ContactPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="pt-4">
         <div className="container-page py-8">
           <p className="eyebrow">تواصل</p>
           <h1 className="mt-1 text-3xl font-bold text-foreground">استفسارات وشكاوى</h1>
@@ -159,7 +159,7 @@ function ContactPage() {
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_320px]">
         <form
           onSubmit={onSubmit}
-          className="space-y-4 rounded-lg border border-border bg-card p-6"
+          className="space-y-4 surface-card p-6"
         >
           {search.product ? (
             <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -237,9 +237,9 @@ function ContactPage() {
                 onClick={() => fileRef.current?.click()}
               >
                 {uploading ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <CircleNotch className="size-4 animate-spin" />
                 ) : (
-                  <Upload className="size-4" />
+                  <UploadSimple className="size-4" />
                 )}
                 رفع صورة
               </Button>
@@ -259,7 +259,7 @@ function ContactPage() {
                     aria-label="حذف الصورة"
                     onClick={() => setImagePath(null)}
                   >
-                    <Trash2 className="size-4" />
+                    <Trash className="size-4" />
                   </Button>
                 </>
               ) : null}
@@ -267,12 +267,13 @@ function ContactPage() {
           </div>
 
           <Button type="submit" disabled={busy || uploading}>
-            {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-            إرسال
+            {busy ? <CircleNotch className="size-4 animate-spin" /> : null}
+            أرسل الرسالة
           </Button>
         </form>
 
-        <aside className="space-y-4 self-start rounded-lg border border-border bg-card p-6 text-sm">
+        {(settings?.phone || settings?.email || settings?.address) && (
+        <aside className="space-y-4 self-start surface-card p-6 text-sm">
           <h2 className="text-base font-bold text-foreground">بيانات التواصل</h2>
           {settings?.phone ? (
             <p className="flex items-center gap-2 text-muted-foreground">
@@ -282,7 +283,7 @@ function ContactPage() {
           ) : null}
           {settings?.email ? (
             <p className="flex items-center gap-2 text-muted-foreground">
-              <Mail className="size-4 text-primary" />
+              <Envelope className="size-4 text-primary" />
               {settings.email}
             </p>
           ) : null}
@@ -293,6 +294,7 @@ function ContactPage() {
             </p>
           ) : null}
         </aside>
+        )}
       </div>
     </SiteShell>
   );

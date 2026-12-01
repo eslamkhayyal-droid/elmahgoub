@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
-import { ShieldAlert } from "lucide-react";
+import { ShieldWarning } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchIsAdmin } from "@/lib/admin";
@@ -20,14 +20,14 @@ function AdminAccessGate() {
   });
 
   if (isLoading) {
-    return <div className="grid min-h-screen place-items-center bg-background text-muted-foreground">جارٍ التحقق من صلاحية الإدارة…</div>;
+    return <div className="grid min-h-dvh place-items-center bg-background text-muted-foreground">جارٍ التحقق من صلاحية الإدارة…</div>;
   }
 
   if (isError || !isAdmin) {
     return (
-      <main className="grid min-h-screen place-items-center bg-background p-6" dir="rtl">
+      <main className="grid min-h-dvh place-items-center bg-background p-6" dir="rtl">
         <div className="w-full max-w-md space-y-5 rounded-lg border border-border bg-card p-6 text-center">
-          <ShieldAlert className="mx-auto size-10 text-destructive" />
+          <ShieldWarning className="mx-auto size-10 text-destructive" />
           <div className="space-y-2">
             <h1 className="text-xl font-bold text-foreground">هذا الحساب ليس حساب مدير</h1>
             <p className="text-sm text-muted-foreground">

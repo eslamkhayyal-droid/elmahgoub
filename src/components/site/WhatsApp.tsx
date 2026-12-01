@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { WhatsappLogo } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/hooks/useSite";
 import { whatsappLink } from "@/lib/pricing";
@@ -17,7 +17,7 @@ export function WhatsAppButton({
   message: string;
   className?: string;
   size?: "default" | "sm" | "lg";
-  variant?: "default" | "outline" | "secondary";
+  variant?: "default" | "outline" | "secondary" | "link";
   label?: string;
   productId?: string;
   variantId?: string;
@@ -35,7 +35,7 @@ export function WhatsAppButton({
           trackEvent("whatsapp_click", { product_id: productId, variant_id: variantId })
         }
       >
-        <MessageCircle className="size-4" />
+        <WhatsappLogo className="size-4" />
         {label}
       </a>
     </Button>
@@ -56,9 +56,9 @@ export function WhatsAppFab() {
       rel="noreferrer"
       aria-label="تواصل عبر واتساب"
       onClick={() => trackEvent("whatsapp_click")}
-      className="fixed bottom-5 start-5 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-raised transition-transform hover:scale-105 active:scale-95"
+      className="fixed bottom-5 start-5 z-50 flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-raised transition-transform duration-500 ease-brand hover:-translate-y-0.5 active:scale-[0.98]"
     >
-      <MessageCircle className="size-6" />
+      <WhatsappLogo className="size-6" />
     </a>
   );
 }

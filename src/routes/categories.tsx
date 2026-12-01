@@ -29,7 +29,7 @@ function CategoriesPage() {
 
   return (
     <SiteShell>
-      <div className="border-b border-border bg-cream">
+      <div className="pt-4">
         <div className="container-page py-8">
           <p className="eyebrow">تصفح حسب القسم</p>
           <h1 className="mt-1 text-3xl font-bold text-foreground">أقسام منتجاتنا</h1>
@@ -44,7 +44,7 @@ function CategoriesPage() {
               key={c.id}
               to="/products"
               search={{ category: c.slug }}
-              className="group overflow-hidden surface-card transition-shadow hover:shadow-raised"
+              className="group overflow-hidden surface-card transition-transform duration-500 ease-brand hover:-translate-y-1 active:scale-[0.98]"
             >
               <MediaImage
                 src={c.image_url}

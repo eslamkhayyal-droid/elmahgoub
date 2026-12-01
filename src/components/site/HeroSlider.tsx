@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play } from "@phosphor-icons/react";
 import { MediaImage } from "@/components/site/MediaImage";
 import { cn } from "@/lib/utils";
 
 /**
- * Auto-rotating hero slideshow with soft cross-fade + slow zoom.
- * Pauses on hover/touch, supports swipe, and respects reduced-motion.
+ * Hero slideshow with a soft cross-fade and slow zoom. It advances on a timer
+ * only while "playing": a visible button stops it, and it never starts for
+ * visitors who prefer reduced motion. Supports swipe on touch screens.
  */
 export function HeroSlider({
   slides,
@@ -23,7 +25,8 @@ export function HeroSlider({
   const hasSlides = items.length > 0;
   const count = hasSlides ? items.length : 1;
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const touchStart = useRef<number | null>(null);
 
   const go = useCallback(
@@ -31,28 +34,26 @@ export function HeroSlider({
     [count],
   );
 
+  // Decided after mount: the server cannot read the visitor's motion setting.
   useEffect(() => {
-    if (count < 2 || paused) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (count < 2 || !playing || hovered) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), interval);
     return () => window.clearInterval(id);
-  }, [count, paused, interval]);
+  }, [count, playing, hovered, interval]);
 
   return (
     <div
       className={cn("relative", className)}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       onTouchStart={(e) => {
-        setPaused(true);
         touchStart.current = e.touches[0]?.clientX ?? null;
       }}
       onTouchEnd={(e) => {
-        setPaused(false);
         const start = touchStart.current;
         const end = e.changedTouches[0]?.clientX ?? null;
         touchStart.current = null;
@@ -62,63 +63,65 @@ export function HeroSlider({
         go(index + (delta > 0 ? -1 : 1));
       }}
     >
-      <div className="relative overflow-hidden rounded-xl shadow-raised">
-        <div className="relative aspect-[4/3] w-full">
-          {hasSlides ? (
-            items.map((src, i) => (
-              <div
-                key={`${src}-${i}`}
-                className={cn(
-                  "absolute inset-0 transition-opacity duration-[900ms] ease-out",
-                  i === index ? "opacity-100" : "pointer-events-none opacity-0",
-                )}
-                aria-hidden={i === index ? undefined : true}
-              >
-                <MediaImage
-                  src={src}
-                  alt={alt}
-                  eager={i === 0}
-                  className={cn(
-                    "size-full object-cover",
-                    i === index && "hero-kenburns",
-                  )}
-                />
-              </div>
-            ))
-          ) : (
-            <img
-              src={fallbackSrc}
-              alt={alt}
-              width={1600}
-              height={1200}
-              className="size-full object-cover hero-kenburns"
-            />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/25 via-transparent to-transparent" />
-        </div>
-      </div>
-
-      {/* floating badge */}
-      <div className="hero-float pointer-events-none absolute -bottom-4 start-4 rounded-lg border border-border bg-card/95 px-4 py-3 shadow-raised backdrop-blur">
-        <p className="text-xs text-muted-foreground">طازج يوميًا</p>
-        <p className="text-sm font-bold text-primary">من المزرعة إلى مائدتك</p>
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-secondary">
+        {hasSlides ? (
+          items.map((src, i) => (
+            <div
+              key={`${src}-${i}`}
+              className={cn(
+                "absolute inset-0 transition-opacity duration-700 ease-brand",
+                i === index ? "opacity-100" : "pointer-events-none opacity-0",
+              )}
+              aria-hidden={i === index ? undefined : true}
+            >
+              <MediaImage
+                src={src}
+                alt={alt}
+                eager={i === 0}
+                className={cn("size-full object-cover", i === index && playing && "hero-kenburns")}
+              />
+            </div>
+          ))
+        ) : (
+          <img
+            src={fallbackSrc}
+            alt={alt}
+            width={1600}
+            height={1200}
+            fetchPriority="high"
+            className="size-full object-cover"
+          />
+        )}
       </div>
 
       {count > 1 && (
-        <div className="mt-7 flex justify-center gap-2">
-          {items.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`الصورة ${i + 1}`}
-              aria-current={i === index}
-              onClick={() => go(i)}
-              className={cn(
-                "h-2 rounded-full transition-all duration-300",
-                i === index ? "w-7 bg-primary" : "w-2 bg-primary/25 hover:bg-primary/50",
-              )}
-            />
-          ))}
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <div className="flex gap-2">
+            {items.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`الصورة ${i + 1}`}
+                aria-current={i === index}
+                onClick={() => {
+                  setPlaying(false);
+                  go(i);
+                }}
+                className={cn(
+                  "h-2 rounded-sm transition-all duration-500 ease-brand",
+                  i === index ? "w-8 bg-primary" : "w-2 bg-foreground/20 hover:bg-foreground/40",
+                )}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setPlaying((p) => !p)}
+            className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold text-muted-foreground transition-colors duration-300 hover:text-foreground"
+          >
+            {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+            {playing ? "إيقاف الصور" : "تشغيل الصور"}
+          </button>
         </div>
       )}
     </div>

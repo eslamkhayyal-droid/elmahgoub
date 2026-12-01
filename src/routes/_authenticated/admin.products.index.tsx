@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy, Plus, Trash2, Pencil } from "lucide-react";
+import { Copy, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -145,7 +145,7 @@ function AdminProducts() {
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" asChild aria-label="تعديل">
                         <Link to="/admin/products/$id" params={{ id: p.id }}>
-                          <Pencil className="size-4" />
+                          <PencilSimple className="size-4" />
                         </Link>
                       </Button>
                       <Button
@@ -184,7 +184,7 @@ function AdminProducts() {
                           }
                         }}
                       >
-                        <Trash2 className="size-4 text-destructive" />
+                        <Trash className="size-4 text-destructive" />
                       </ConfirmButton>
                     </div>
                   </td>
