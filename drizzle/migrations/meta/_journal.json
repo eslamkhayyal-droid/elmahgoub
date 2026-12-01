@@ -15,6 +15,13 @@
       "when": 1796131838432,
       "tag": "0001_close_guest_settings_and_media_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796132732322,
+      "tag": "0002_tighten_events_and_image_reads",
+      "breakpoints": true
     }
   ]
 }
