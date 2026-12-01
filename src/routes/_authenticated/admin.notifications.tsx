@@ -102,10 +102,10 @@ function AdminNotifications() {
               dir="ltr"
               value={link}
               onChange={(e) => setLink(e.target.value)}
-              placeholder="https://elmahgoub.lovable.app/products"
+              placeholder="/products"
             />
             <p className="text-xs text-muted-foreground">
-              يمكن وضع رابط منتج، قسم، أو صفحة عرض. يُفتح داخل التطبيق.
+              ضع رابط صفحة من الموقع فقط (منتج، قسم أو عرض). يُفتح داخل التطبيق.
             </p>
           </div>
         </div>
@@ -117,7 +117,7 @@ function AdminNotifications() {
           </div>
           <ul className="list-disc space-y-2 pe-4 text-sm text-muted-foreground">
             <li>الإشعارات تصل فقط للأجهزة التي ثبّتت تطبيق Android.</li>
-            <li>يجب إضافة ملف Firebase Service Account في الإعدادات.</li>
+            <li>الإرسال يتم عبر حساب Firebase المربوط بالمشروع.</li>
             <li>يمكن اختبار الإشعار أولًا على جهاز واحد قبل الإرسال للكل.</li>
           </ul>
         </div>
