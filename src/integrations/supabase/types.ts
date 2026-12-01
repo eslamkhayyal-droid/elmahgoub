@@ -20,16 +20,17 @@ export type Database = {
           created_at: string
           event_type: string
           id: string
-          meta: Json
+          meta: NonNullable<Json>
           product_id: string | null
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string
           event_type: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           product_id?: string | null
           variant_id?: string | null
         }
@@ -38,7 +39,7 @@ export type Database = {
           created_at?: string
           event_type?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           product_id?: string | null
           variant_id?: string | null
         }
@@ -78,6 +79,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -118,6 +120,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           company_name?: string | null
           created_at?: string
@@ -160,6 +163,7 @@ export type Database = {
           quantity: number
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -213,6 +217,7 @@ export type Database = {
           sent_count: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -245,6 +250,7 @@ export type Database = {
           product_id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           created_at?: string
@@ -293,6 +299,7 @@ export type Database = {
           weight_unit: string
           weight_value: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           availability?: Database["public"]["Enums"]["availability_status"]
@@ -359,9 +366,10 @@ export type Database = {
           short_description: string | null
           slug: string
           sort_order: number
-          specifications: Json
+          specifications: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category_id?: string | null
@@ -379,7 +387,7 @@ export type Database = {
           short_description?: string | null
           slug: string
           sort_order?: number
-          specifications?: Json
+          specifications?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -399,7 +407,7 @@ export type Database = {
           short_description?: string | null
           slug?: string
           sort_order?: number
-          specifications?: Json
+          specifications?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
@@ -421,6 +429,7 @@ export type Database = {
           platform: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -449,17 +458,18 @@ export type Database = {
           email: string | null
           favicon_url: string | null
           footer_text: string | null
-          hero_content: Json
+          hero_content: NonNullable<Json>
           id: string
           logo_url: string | null
           phone: string | null
           show_prices: boolean
-          social_links: Json
-          stats: Json
+          social_links: NonNullable<Json>
+          stats: NonNullable<Json>
           updated_at: string
           whatsapp: string | null
           working_hours: string | null
         }
+        ComputedFields: never
         Insert: {
           about_content?: string | null
           address?: string | null
@@ -469,13 +479,13 @@ export type Database = {
           email?: string | null
           favicon_url?: string | null
           footer_text?: string | null
-          hero_content?: Json
+          hero_content?: NonNullable<Json>
           id?: string
           logo_url?: string | null
           phone?: string | null
           show_prices?: boolean
-          social_links?: Json
-          stats?: Json
+          social_links?: NonNullable<Json>
+          stats?: NonNullable<Json>
           updated_at?: string
           whatsapp?: string | null
           working_hours?: string | null
@@ -489,13 +499,13 @@ export type Database = {
           email?: string | null
           favicon_url?: string | null
           footer_text?: string | null
-          hero_content?: Json
+          hero_content?: NonNullable<Json>
           id?: string
           logo_url?: string | null
           phone?: string | null
           show_prices?: boolean
-          social_links?: Json
-          stats?: Json
+          social_links?: NonNullable<Json>
+          stats?: NonNullable<Json>
           updated_at?: string
           whatsapp?: string | null
           working_hours?: string | null
@@ -509,6 +519,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
