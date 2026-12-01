@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+
+- Visitors never touch storage or the settings/inquiry tables directly: public images go through `/api/public/media`, settings through `getPublicSettingsFn`, inquiries and complaint photos through `src/lib/inquiries.functions.ts`. Why: keeps guest database and storage access closed so only validated server code writes or reveals data.

@@ -1,3 +1,4 @@
+import { getPublicSettingsFn } from "@/lib/site.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -58,13 +59,7 @@ export async function fetchProductBySlug(slug: string) {
 }
 
 export async function fetchSettings() {
-  const { data, error } = await supabase
-    .from("site_settings")
-    .select("*")
-    .limit(1)
-    .maybeSingle();
-  if (error) throw error;
-  return data as SiteSettings | null;
+  return (await getPublicSettingsFn()) as SiteSettings | null;
 }
 
 export type EventType =

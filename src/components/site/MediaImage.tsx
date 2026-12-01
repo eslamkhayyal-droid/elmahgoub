@@ -15,9 +15,15 @@ export function useMediaUrl(reference: string | null | undefined) {
     queryFn: async () => {
       const ref = reference as string;
       if (/^(https?:)?\/\//.test(ref) || ref.startsWith("data:")) return ref;
-      const { data, error } = await supabase.storage.from("media").createSignedUrl(ref, 3600);
-      if (error) return null;
-      return data?.signedUrl ?? null;
+      // Signed-in admins can read any file (e.g. complaint photos or images
+      // not yet attached to a product). Visitors go through the public image
+      // gateway, which only serves images the storefront displays.
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData.session) {
+        const { data } = await supabase.storage.from("media").createSignedUrl(ref, 3600);
+        if (data?.signedUrl) return data.signedUrl;
+      }
+      return `/api/public/media?path=${encodeURIComponent(ref)}`;
     },
   });
 }
