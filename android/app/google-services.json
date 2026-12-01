@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "836269998393",
+    "project_id": "elmahgoub-a65b0",
+    "storage_bucket": "elmahgoub-a65b0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:836269998393:android:574e1777f346d4107a28e8",
+        "android_client_info": {
+          "package_name": "com.elmahgoub.dairy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0q6Dkoq8PDeFrCyfuDdzqB0lnydjXYzI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

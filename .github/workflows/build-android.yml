@@ -28,15 +28,19 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Write google-services.json
+      - name: Check google-services.json
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
-          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set - the APK is built without notifications."
-          else
+          if [ -s android/app/google-services.json ]; then
+            echo "Using android/app/google-services.json from the repository."
+          elif [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
             echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+          else
+            echo "::error::google-services.json is missing - notifications would not work."
+            exit 1
           fi
+          grep -q '"package_name": "com.elmahgoub.dairy"' android/app/google-services.json || { echo "::error::google-services.json is not for com.elmahgoub.dairy"; exit 1; }
 
       - name: Setup Java
         uses: actions/setup-java@v4

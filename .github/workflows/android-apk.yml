@@ -34,15 +34,19 @@ jobs:
       - name: Sync Capacitor
         run: bun run cap:sync
 
-      - name: Write google-services.json
+      - name: Check google-services.json
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
-          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 غير مضبوط — سيتم البناء بدون إشعارات."
-          else
+          if [ -s android/app/google-services.json ]; then
+            echo "Using android/app/google-services.json from the repository."
+          elif [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
             echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+          else
+            echo "::error::google-services.json is missing - notifications would not work."
+            exit 1
           fi
+          grep -q '"package_name": "com.elmahgoub.dairy"' android/app/google-services.json || { echo "::error::google-services.json is not for com.elmahgoub.dairy"; exit 1; }
 
       - name: Decode keystore (optional, for signed release)
         env:

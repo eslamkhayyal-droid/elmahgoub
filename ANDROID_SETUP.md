@@ -55,7 +55,7 @@ bun run cap:android
 
 - الإشعارات التسويقية تصل لكل الأجهزة المسجّلة، سواء كان المستخدم مسجّل الدخول أم لا.
 - قناة الإشعارات في Android تُسمّى `marketing` ووصفها "العروض والإشعارات".
-- لا ترفع ملف `google-services.json` أو ملف حساب الخدمة إلى Git؛ كلاهما حساسان.
+- ملف `google-services.json` محفوظ داخل المشروع ويُستخدم تلقائيًا عند البناء. ملف حساب الخدمة حساس ولا يُرفع إلى Git.
 
 ## بناء APK تلقائيًا عبر GitHub Actions
 
@@ -65,7 +65,6 @@ bun run cap:android
 
 | الاسم | مطلوب؟ | الوصف |
 |---|---|---|
-| `GOOGLE_SERVICES_JSON_BASE64` | للإشعارات | ناتج `base64 -i google-services.json` |
 | `KEYSTORE_BASE64` | للنسخة الموقّعة | ناتج `base64 -i release.keystore` |
 | `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` | للنسخة الموقّعة | بيانات مفتاح التوقيع |
 
