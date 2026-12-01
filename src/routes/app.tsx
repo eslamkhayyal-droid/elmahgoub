@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Bell, DeviceMobile, DownloadSimple } from "@phosphor-icons/react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Button } from "@/components/ui/button";
+import { getAppDownloadStatusFn } from "@/lib/app-download.functions";
 
 export const Route = createFileRoute("/app")({
   head: () => ({
@@ -20,10 +21,27 @@ export const Route = createFileRoute("/app")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: () => getAppDownloadStatusFn(),
   component: AppDownloadPage,
+  errorComponent: () => (
+    <SiteShell>
+      <p className="container-page section-y text-center text-muted-foreground">
+        تعذّر تحميل الصفحة. حدّث الصفحة وحاول مرة أخرى.
+      </p>
+    </SiteShell>
+  ),
+  notFoundComponent: () => (
+    <SiteShell>
+      <p className="container-page section-y text-center text-muted-foreground">
+        الصفحة غير موجودة.
+      </p>
+    </SiteShell>
+  ),
 });
 
 function AppDownloadPage() {
+  const { available, sizeBytes } = Route.useLoaderData();
+  const sizeLabel = sizeBytes ? `${(sizeBytes / 1048576).toFixed(1)} ميجابايت` : null;
   return (
     <SiteShell>
       <section className="container-page section-y">
@@ -40,10 +58,19 @@ function AppDownloadPage() {
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button size="lg" className="gap-2" disabled>
-              <DownloadSimple className="size-5" />
-              التطبيق قيد التجهيز
-            </Button>
+            {available ? (
+              <Button asChild size="lg" className="gap-2">
+                <a href="/api/public/app-download">
+                  <DownloadSimple className="size-5" />
+                  تحميل التطبيق
+                </a>
+              </Button>
+            ) : (
+              <Button size="lg" className="gap-2" disabled>
+                <DownloadSimple className="size-5" />
+                التطبيق قيد التجهيز
+              </Button>
+            )}
             <Button asChild size="lg" variant="outline" className="gap-2">
               <Link to="/">
                 <ArrowLeft className="size-5" />
@@ -53,8 +80,9 @@ function AppDownloadPage() {
           </div>
 
           <p className="mt-4 text-sm text-muted-foreground">
-            جارٍ تجهيز نسخة APK للتحميل المباشر. سيتم تفعيل زر التحميل هنا فور
-            رفع الملف.
+            {available
+              ? `أحدث نسخة لأجهزة Android${sizeLabel ? ` · ${sizeLabel}` : ""}. بعد التحميل افتح الملف واسمح بالتثبيت.`
+              : "جارٍ تجهيز نسخة التطبيق. سيعمل زر التحميل هنا تلقائيًا فور جاهزيتها."}
           </p>
 
 

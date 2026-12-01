@@ -5,6 +5,12 @@ on:
   push:
     tags:
       - "v*"
+    branches:
+      - main
+    paths:
+      - "android/**"
+      - "capacitor.config.ts"
+      - "mobile-shell/**"
 
 jobs:
   build:
@@ -99,3 +105,18 @@ jobs:
           files: |
             android/app/build/outputs/apk/**/*.apk
             android/app/build/outputs/bundle/**/*.aab
+
+      - name: Update the website download link
+        run: |
+          APK=$(find android/app/build/outputs/apk -name '*.apk' ! -name '*unsigned*' | sort | grep -m1 release || find android/app/build/outputs/apk -name '*.apk' | sort | head -n1)
+          cp "$APK" elmahgoub-dairy.apk
+
+      - name: Publish newest APK to the fixed app-latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: أحدث نسخة من تطبيق المحجوب
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: elmahgoub-dairy.apk

@@ -28,6 +28,7 @@ import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminInquiriesRouteImport } from './routes/_authenticated/admin.inquiries'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
+import { Route as ApiPublicAppDownloadRouteImport } from './routes/api/public/app-download'
 import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
 import { Route as AuthenticatedAdminProductsIndexRouteImport } from './routes/_authenticated/admin.products.index'
 import { Route as AuthenticatedAdminProductsIdRouteImport } from './routes/_authenticated/admin.products.$id'
@@ -130,6 +131,11 @@ const AuthenticatedAdminSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicAppDownloadRoute = ApiPublicAppDownloadRouteImport.update({
+  id: '/api/public/app-download',
+  path: '/api/public/app-download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
   id: '/api/public/media',
   path: '/api/public/media',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/admin/inquiries': typeof AuthenticatedAdminInquiriesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/app-download': typeof ApiPublicAppDownloadRoute
   '/api/public/media': typeof ApiPublicMediaRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/products/$id': typeof AuthenticatedAdminProductsIdRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/admin/inquiries': typeof AuthenticatedAdminInquiriesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/app-download': typeof ApiPublicAppDownloadRoute
   '/api/public/media': typeof ApiPublicMediaRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/products/$id': typeof AuthenticatedAdminProductsIdRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/inquiries': typeof AuthenticatedAdminInquiriesRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/api/public/app-download': typeof ApiPublicAppDownloadRoute
   '/api/public/media': typeof ApiPublicMediaRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/products/$id': typeof AuthenticatedAdminProductsIdRoute
@@ -238,6 +247,7 @@ export interface FileRouteTypes {
     | '/admin/inquiries'
     | '/admin/notifications'
     | '/admin/settings'
+    | '/api/public/app-download'
     | '/api/public/media'
     | '/admin/'
     | '/admin/products/$id'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/admin/inquiries'
     | '/admin/notifications'
     | '/admin/settings'
+    | '/api/public/app-download'
     | '/api/public/media'
     | '/admin'
     | '/admin/products/$id'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/inquiries'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/settings'
+    | '/api/public/app-download'
     | '/api/public/media'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/products/$id'
@@ -304,6 +316,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ProductSlugRoute: typeof ProductSlugRoute
+  ApiPublicAppDownloadRoute: typeof ApiPublicAppDownloadRoute
   ApiPublicMediaRoute: typeof ApiPublicMediaRoute
 }
 
@@ -442,6 +455,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/app-download': {
+      id: '/api/public/app-download'
+      path: '/api/public/app-download'
+      fullPath: '/api/public/app-download'
+      preLoaderRoute: typeof ApiPublicAppDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/media': {
       id: '/api/public/media'
       path: '/api/public/media'
@@ -514,6 +534,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ProductSlugRoute: ProductSlugRoute,
+  ApiPublicAppDownloadRoute: ApiPublicAppDownloadRoute,
   ApiPublicMediaRoute: ApiPublicMediaRoute,
 }
 export const routeTree = rootRouteImport
