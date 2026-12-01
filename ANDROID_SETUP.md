@@ -23,34 +23,26 @@
 
 > ملاحظة: نموذج جاهز موجود في `android/app/google-services.json.example`.
 
-### 2. إعداد حساب الخدمة (Service Account) لإرسال الإشعارات من السيرفر
+### 2. ربط Firebase بالمشروع لإرسال الإشعارات
 
-1. في Firebase Console، اذهب إلى **Project settings > Service accounts**.
-2. اضغط **Generate new private key**.
-3. سيتم تحميل ملف JSON. افتحه وانسخ محتواه بالكامل.
-4. أضفه كـ Secret في المشروع باسم:
-   ```
-   FIREBASE_SERVICE_ACCOUNT_JSON
-   ```
+اربط خدمة **Firebase Cloud Messaging** بالمشروع من داخل Lovable (Connectors) باستخدام ملف حساب الخدمة
+(Firebase Console → Project settings → Service accounts → Generate new private key).
+لا تضع الملف في الكود ولا في المحادثة.
 
 ### 3. بناء التطبيق
 
-بعد إضافة `google-services.json`:
+التطبيق يفتح الموقع المباشر `https://elmahgoubdairy.com` داخل نافذة التطبيق، لذلك أي تعديل يُنشر على الموقع
+يظهر في التطبيق فورًا بدون بناء APK جديد. مجلد `mobile-shell/` يحتوي فقط على صفحة التحويل وصفحة «لا يوجد اتصال».
 
 ```bash
-# مزامنة الموقع مع مشروع Android (توليد index.html ثم cap sync)
+# مزامنة إعدادات Capacitor مع مشروع Android
 bun run cap:sync
 
 # فتح مشروع Android في Android Studio
 bun run cap:android
 ```
 
-> يتطلب بناء APK تثبيت **Android Studio** و **JDK 17+** على جهازك. لا يمكن بناء APK داخل بيئة Lovable.
-
-ثم من Android Studio:
-
-1. اختر **Build > Generate Signed Bundle / APK** لإنشاء ملف APK موقّع.
-2. أو استخدم **Run** لتجربة التطبيق على جهاز متصل.
+> يتطلب بناء APK محليًا **Android Studio** و **JDK 21**. الأسهل: البناء عبر GitHub Actions (بالأسفل).
 
 ### 4. إرسال إشعارات تجريبية
 
@@ -63,7 +55,7 @@ bun run cap:android
 
 - الإشعارات التسويقية تصل لكل الأجهزة المسجّلة، سواء كان المستخدم مسجّل الدخول أم لا.
 - قناة الإشعارات في Android تُسمّى `marketing` ووصفها "العروض والإشعارات".
-- لا ترفع ملف `google-services.json` أو `FIREBASE_SERVICE_ACCOUNT_JSON` إلى Git؛ كلاهما حساسان.
+- لا ترفع ملف `google-services.json` أو ملف حساب الخدمة إلى Git؛ كلاهما حساسان.
 
 ## بناء APK تلقائيًا عبر GitHub Actions
 
@@ -73,8 +65,6 @@ bun run cap:android
 
 | الاسم | مطلوب؟ | الوصف |
 |---|---|---|
-| `VITE_SUPABASE_URL` | نعم | نفس القيمة الموجودة في ملف `.env` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | نعم | نفس القيمة الموجودة في ملف `.env` |
 | `GOOGLE_SERVICES_JSON_BASE64` | للإشعارات | ناتج `base64 -i google-services.json` |
 | `KEYSTORE_BASE64` | للنسخة الموقّعة | ناتج `base64 -i release.keystore` |
 | `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` | للنسخة الموقّعة | بيانات مفتاح التوقيع |

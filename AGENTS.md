@@ -13,3 +13,5 @@
 
 - Visitors never touch storage or the settings/inquiry tables directly: public images go through `/api/public/media`, settings through `getPublicSettingsFn`, inquiries and complaint photos through `src/lib/inquiries.functions.ts`. Why: keeps guest database and storage access closed so only validated server code writes or reveals data.
 - Design tokens live in `src/styles.css`; customer and admin UI use Phosphor icons (`@phosphor-icons/react`), the `ease-brand` curve and flat `surface-card` panels. Why: one visual system from the redesign audit; no lucide in app code, no background gradients.
+- The Android app (Capacitor) loads the live site through `server.url` in `capacitor.config.ts`; `mobile-shell/` holds only the redirect and offline pages, and no web build is bundled into the APK. Why: the site is server-rendered, so bundled files rendered a white screen and could not reach server functions.
+- Push notifications are sent through the Firebase Cloud Messaging connector gateway in `src/lib/notifications.functions.ts`, never with a service-account secret or direct `fcm.googleapis.com` calls. Why: keeps Google credentials out of project secrets and code.
