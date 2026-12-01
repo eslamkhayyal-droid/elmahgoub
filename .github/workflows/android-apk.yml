@@ -1,4 +1,4 @@
-name: بناء تطبيق Android (APK)
+name: بناء تطبيق Android (APK + AAB)
 
 on:
   workflow_dispatch:
@@ -58,14 +58,14 @@ jobs:
             echo "HAS_KEYSTORE=false" >> $GITHUB_ENV
           fi
 
-      - name: Build debug APK
+      - name: Build debug APK and AAB
         if: env.HAS_KEYSTORE == 'false'
         working-directory: android
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug bundleDebug --no-daemon
 
-      - name: Build signed release APK
+      - name: Build signed release APK and AAB
         if: env.HAS_KEYSTORE == 'true'
         working-directory: android
         env:
@@ -74,21 +74,28 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleRelease --no-daemon \
+          ./gradlew assembleRelease bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file=$PWD/app/release.keystore \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
-      - name: Upload APK artifact
+      - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: elmahgoub-android-apk
-          path: android/app/build/outputs/apk/**/*.apk
+          name: elmahgoub-android-apk-aab
+          path: |
+            android/app/build/outputs/apk/**/*.apk
+            android/app/build/outputs/bundle/**/*.aab
           if-no-files-found: error
 
-      - name: Attach APK to release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish APK and AAB to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/**/*.apk
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('android-build-{0}', github.run_number) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('Android build {0}', github.run_number) }}
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+          fail_on_unmatched_files: true
+          files: |
+            android/app/build/outputs/apk/**/*.apk
+            android/app/build/outputs/bundle/**/*.aab
