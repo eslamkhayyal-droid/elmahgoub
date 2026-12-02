@@ -21,13 +21,15 @@ export const Route = createFileRoute("/about")({
         property: "og:description",
         content: "شركة مصرية متخصصة في تصنيع منتجات الألبان والحلويات الطازجة.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AboutPage,
 });
 
 const VALUES = [
-  { icon: Leaf, title: "طزاجة يومية", text: "إنتاج يومي من لبن طازج دون إضافات غير ضرورية." },
+  { icon: Leaf, title: "طازج يوميًا", text: "إنتاج يومي من حليب طبيعي طازج دون إضافات غير ضرورية." },
   { icon: ShieldCheck, title: "جودة ثابتة", text: "معايير تصنيع منضبطة في كل دفعة إنتاج." },
   { icon: Factory, title: "قدرة إنتاجية", text: "أوزان وعبوات متعددة تناسب الأفراد والمحلات." },
   { icon: Handshake, title: "خدمة قريبة", text: "تواصل مباشر وسريع عبر الهاتف وواتساب." },
