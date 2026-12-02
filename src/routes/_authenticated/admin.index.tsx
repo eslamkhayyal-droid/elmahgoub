@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChatText, Eye, GridFour, Package } from "@phosphor-icons/react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
-import { useCategories, useProducts } from "@/hooks/useSite";
+import { useCategories, useProducts, useSettings } from "@/hooks/useSite";
 import { fetchAnalyticsSummary, fetchInquiries } from "@/lib/admin";
 import { productAvailability } from "@/lib/pricing";
 
@@ -26,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function AdminOverview() {
   const { data: products } = useProducts(true);
   const { data: categories } = useCategories(true);
+  const { data: settings } = useSettings();
   const { data: inquiries } = useQuery({
     queryKey: ["admin-inquiries"],
     queryFn: fetchInquiries,
@@ -69,6 +70,17 @@ function AdminOverview() {
             ? `${outOfStock} منتج غير متوفر حاليًا.`
             : "كل المنتجات متاحة أو قادمة قريبًا."}
         </p>
+        {settings?.show_prices === false ? (
+          <p className="mt-2 text-muted-foreground">
+            الأسعار مخفية عن العملاء في كل المنتجات.{" "}
+            <Link
+              to="/admin/settings"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              غيّره من الإعدادات
+            </Link>
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-2 sm:flex">

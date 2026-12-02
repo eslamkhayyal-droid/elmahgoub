@@ -162,6 +162,11 @@ function AdminSettings() {
               ? "الأسعار ظاهرة في الموقع، عدا المنتجات المخفي سعرها."
               : "الأسعار مخفية عن كل المنتجات، ويظهر للعميل «اتصل بنا لمعرفة السعر»."}
           </span>
+          {settings && form.show_prices !== (settings.show_prices ?? true) ? (
+            <span className="mt-1 block text-sm font-semibold text-primary">
+              لم يُطبَّق بعد — اضغط «حفظ» ليظهر التغيير للعملاء.
+            </span>
+          ) : null}
         </span>
         <Switch
           checked={form.show_prices}

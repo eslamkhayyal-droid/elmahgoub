@@ -44,6 +44,7 @@ function AdminProducts() {
   const [busy, setBusy] = useState(false);
 
   const currency = settings?.currency ?? "جنيه";
+  const allPricesHidden = settings?.show_prices === false;
   const list = (products ?? []).filter((p) =>
     q.trim() ? p.name.includes(q.trim()) : true,
   );
@@ -130,6 +131,18 @@ function AdminProducts() {
         />
       </div>
 
+      {allPricesHidden ? (
+        <p className="surface-card p-4 text-sm text-foreground">
+          الأسعار مخفية عن العملاء في كل المنتجات، والأسعار هنا تظهر لك أنت فقط.{" "}
+          <Link
+            to="/admin/settings"
+            className="font-semibold text-primary underline underline-offset-4"
+          >
+            غيّره من الإعدادات
+          </Link>
+        </p>
+      ) : null}
+
       {isLoading ? (
         <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : !list.length ? (
@@ -158,6 +171,7 @@ function AdminProducts() {
                     <p className="text-sm text-muted-foreground">
                       {AVAILABILITY_LABEL[productAvailability(p)]} · يبدأ من{" "}
                       {formatPrice(startingPrice(p), currency)}
+                      {p.price_hidden && !allPricesHidden ? " (السعر مخفي عن العملاء)" : ""}
                     </p>
                   </div>
                 </div>
@@ -231,6 +245,11 @@ function AdminProducts() {
                     </td>
                     <td className="p-3 text-muted-foreground">
                       {formatPrice(startingPrice(p), currency)}
+                      {p.price_hidden && !allPricesHidden ? (
+                        <Badge variant="outline" className="ms-2">
+                          السعر مخفي
+                        </Badge>
+                      ) : null}
                     </td>
                     <td className="p-3 text-muted-foreground">
                       <div className="flex items-center gap-2">

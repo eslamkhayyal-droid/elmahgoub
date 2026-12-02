@@ -563,7 +563,7 @@ function VariantsSection({
           ))}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">أضف وزنًا واحدًا على الأقل ليظهر السعر.</p>
+        <p className="text-sm text-muted-foreground">أضف وزنًا واحدًا على الأقل ليظهر المنتج بوزنه وسعره.</p>
       )}
     </section>
   );
