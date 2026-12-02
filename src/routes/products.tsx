@@ -117,7 +117,9 @@ function ProductsPage() {
           <p className="eyebrow">الكتالوج</p>
           <h1 className="mt-1 text-3xl font-bold text-foreground">المنتجات</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            كل منتج متاح بأكثر من وزن وسعر، اختر ما يناسبك.
+            {showPrices
+              ? "كل منتج متاح بأكثر من وزن وسعر، اختر ما يناسبك."
+              : "كل منتج متاح بأكثر من وزن، اختر ما يناسبك واسألنا عن السعر."}
           </p>
         </div>
       </div>
