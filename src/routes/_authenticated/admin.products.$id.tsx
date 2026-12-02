@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useCategories } from "@/hooks/useSite";
+import { useCategories, useSettings } from "@/hooks/useSite";
 import {
   addProductImage,
   adminFetchProduct,
@@ -67,6 +67,8 @@ function ProductEditor() {
   const { id } = Route.useParams();
   const queryClient = useQueryClient();
   const { data: categories } = useCategories(true);
+  const { data: settings } = useSettings();
+  const allPricesHidden = settings?.show_prices === false;
   const { data: product, refetch } = useQuery({
     queryKey: ["admin-product", id],
     queryFn: () => adminFetchProduct(id),
@@ -260,7 +262,6 @@ function ProductEditor() {
               ["is_new", "وصل حديثًا"],
               ["is_best_seller", "الأكثر مبيعًا"],
               ["is_featured", "مميز في الرئيسية"],
-              ["price_hidden", "إخفاء السعر"],
             ] as const
           ).map(([key, label]) => (
             <label
@@ -271,6 +272,28 @@ function ProductEditor() {
               <Switch checked={draft[key]} onCheckedChange={(v) => set(key, v)} />
             </label>
           ))}
+          {allPricesHidden ? (
+            <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2 text-sm font-medium text-foreground">
+              <span className="min-w-0">
+                السعر مخفي لكل المنتجات
+                <Link
+                  to="/admin/settings"
+                  className="block text-xs font-semibold text-primary underline underline-offset-4"
+                >
+                  غيّره من الإعدادات
+                </Link>
+              </span>
+              <Switch checked disabled aria-label="السعر مخفي لكل المنتجات من الإعدادات" />
+            </div>
+          ) : (
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg bg-secondary px-3 text-sm font-medium text-foreground">
+              إخفاء سعر هذا المنتج
+              <Switch
+                checked={draft.price_hidden}
+                onCheckedChange={(v) => set("price_hidden", v)}
+              />
+            </label>
+          )}
         </div>
       </section>
 
