@@ -67,8 +67,8 @@ function AdminNotifications() {
         </Button>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-4 rounded-lg border border-border bg-card p-5">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
+        <div className="surface-card space-y-4 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-primary">
             <Bell className="size-5" />
             <h2 className="font-bold">إشعار جديد</h2>
@@ -110,7 +110,7 @@ function AdminNotifications() {
           </div>
         </div>
 
-        <div className="space-y-4 rounded-lg border border-border bg-card p-5">
+        <div className="surface-card space-y-4 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-primary">
             <DeviceMobile className="size-5" />
             <h2 className="font-bold">تعليمات التطبيق</h2>
@@ -123,7 +123,7 @@ function AdminNotifications() {
         </div>
       </div>
 
-      <div className="mt-8 space-y-4">
+      <div className="space-y-4 pt-2">
         <div className="flex items-center gap-2">
           <ClockCounterClockwise className="size-5 text-primary" />
           <h2 className="font-bold">سجل الإشعارات</h2>
@@ -132,18 +132,15 @@ function AdminNotifications() {
         {isLoading ? (
           <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
         ) : !logs?.length ? (
-          <p className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
+          <p className="surface-card p-6 text-sm text-muted-foreground">
             لم يُرسل أي إشعار بعد.
           </p>
         ) : (
           <div className="space-y-3">
             {logs.map((log) => (
-              <div
-                key={log.id}
-                className="rounded-lg border border-border bg-card p-4"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
+              <div key={log.id} className="surface-card p-4">
+                <div className="grid gap-1 sm:flex sm:items-start sm:justify-between sm:gap-2">
+                  <div className="min-w-0">
                     <p className="font-bold text-foreground">{log.title}</p>
                     <p className="text-sm text-muted-foreground">{log.body}</p>
                     {log.link ? (
@@ -152,12 +149,12 @@ function AdminNotifications() {
                       </p>
                     ) : null}
                   </div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="shrink-0 text-xs text-muted-foreground">
                     {new Date(log.created_at).toLocaleString("ar-EG")}
                   </div>
                 </div>
                 <div className="mt-3 flex gap-4 text-xs">
-                  <span className="text-emerald-600">نجاح: {log.sent_count}</span>
+                  <span className="text-success">نجاح: {log.sent_count}</span>
                   <span className="text-destructive">فشل: {log.failed_count}</span>
                 </div>
               </div>

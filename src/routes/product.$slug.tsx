@@ -9,13 +9,14 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchProductBySlug, trackEvent } from "@/lib/catalog";
+import { fetchProductBySlug, fetchSettings, trackEvent } from "@/lib/catalog";
 import { useProducts, useSettings } from "@/hooks/useSite";
 import {
   AVAILABILITY_LABEL,
   discountPercent,
   effectivePrice,
   formatPrice,
+  pricesShown,
   publicVariants,
   variantLabel,
 } from "@/lib/pricing";
@@ -26,15 +27,23 @@ const SITE = "https://elmahgoubdairy.com";
 export const Route = createFileRoute("/product/$slug")({
   loader: async ({ params, context }) => {
     try {
-      return await context.queryClient.ensureQueryData({
-        queryKey: ["product", params.slug],
-        queryFn: () => fetchProductBySlug(params.slug),
-      });
+      const [product, settings] = await Promise.all([
+        context.queryClient.ensureQueryData({
+          queryKey: ["product", params.slug],
+          queryFn: () => fetchProductBySlug(params.slug),
+        }),
+        context.queryClient.ensureQueryData({
+          queryKey: ["site_settings"],
+          queryFn: fetchSettings,
+        }),
+      ]);
+      return { product, showPrices: pricesShown(settings, product) };
     } catch {
       return null;
     }
   },
-  head: ({ params, loaderData: p }) => {
+  head: ({ params, loaderData }) => {
+    const p = loaderData?.product;
     const url = `${SITE}/product/${params.slug}`;
     const name = p?.name ?? "منتج";
     const title = `${name} | المحجوب لمنتجات الألبان`;
@@ -55,7 +64,7 @@ export const Route = createFileRoute("/product/$slug")({
       url,
       brand: { "@type": "Brand", name: "المحجوب لمنتجات الألبان" },
       ...(absImage ? { image: absImage } : {}),
-      ...(prices.length && !p?.price_hidden
+      ...(prices.length && loaderData?.showPrices
         ? {
             offers: {
               "@type": "AggregateOffer",
@@ -146,7 +155,8 @@ function ProductPage() {
 
   const images = product.product_images ?? [];
   const cover = images[0]?.image_url ?? null;
-  const discount = selected ? discountPercent(selected) : 0;
+  const showPrice = pricesShown(settings, product);
+  const discount = selected && showPrice ? discountPercent(selected) : 0;
 
   const message = `مرحبًا، أود الاستفسار عن: ${product.name}${
     selected ? `، الوزن: ${variantLabel(selected)}` : ""
@@ -214,7 +224,7 @@ function ProductPage() {
 
           {selected && (
             <div className="surface-card space-y-3 p-4">
-              {product.price_hidden ? (
+              {!showPrice ? (
                 <p className="text-lg font-bold text-primary">اتصل بنا لمعرفة السعر</p>
               ) : (
                 <div className="flex items-end gap-3">

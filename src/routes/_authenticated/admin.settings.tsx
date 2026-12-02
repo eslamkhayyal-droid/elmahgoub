@@ -154,7 +154,23 @@ function AdminSettings() {
         </Button>
       }
     >
-      <div className="grid gap-4 rounded-lg border border-border bg-card p-5 md:grid-cols-2">
+      <label className="surface-card grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4 sm:p-5">
+        <span className="min-w-0">
+          <span className="block text-sm font-bold text-foreground">إظهار الأسعار للعملاء</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            {form.show_prices
+              ? "الأسعار ظاهرة في الموقع، عدا المنتجات المخفي سعرها."
+              : "الأسعار مخفية عن كل المنتجات، ويظهر للعميل «اتصل بنا لمعرفة السعر»."}
+          </span>
+        </span>
+        <Switch
+          checked={form.show_prices}
+          aria-label="إظهار الأسعار للعملاء"
+          onCheckedChange={(v) => set({ show_prices: v })}
+        />
+      </label>
+
+      <div className="surface-card grid gap-4 p-4 sm:p-5 md:grid-cols-2">
         <Field label="اسم الشركة">
           <Input
             value={form.company_name}
@@ -248,13 +264,6 @@ function AdminSettings() {
             onChange={(e) => set({ footer_text: e.target.value })}
           />
         </Field>
-        <div className="flex items-center gap-3 md:col-span-2">
-          <Switch
-            checked={form.show_prices}
-            onCheckedChange={(v) => set({ show_prices: v })}
-          />
-          <span className="text-sm text-muted-foreground">إظهار الأسعار للعملاء</span>
-        </div>
       </div>
     </AdminShell>
   );
@@ -341,7 +350,10 @@ function HeroSlidesPicker({
       {values.length ? (
         <div className="grid gap-3 sm:grid-cols-3">
           {values.map((src, i) => (
-            <div key={`${src}-${i}`} className="overflow-hidden rounded-md border border-border">
+            <div
+              key={`${src}-${i}`}
+              className="grid grid-cols-[6rem_minmax(0,1fr)] items-center overflow-hidden rounded-md border border-border sm:block"
+            >
               <MediaImage
                 src={src}
                 alt={`صورة الواجهة ${i + 1}`}

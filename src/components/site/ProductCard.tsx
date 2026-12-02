@@ -5,12 +5,14 @@ import { MediaImage } from "./MediaImage";
 import { cn } from "@/lib/utils";
 import type { FullProduct } from "@/lib/catalog";
 import { trackEvent } from "@/lib/catalog";
+import { useSettings } from "@/hooks/useSite";
 import {
   AVAILABILITY_LABEL,
   discountPercent,
   defaultVariant,
   effectivePrice,
   formatPrice,
+  pricesShown,
   productAvailability,
   publicVariants,
   startingPrice,
@@ -24,6 +26,8 @@ export function ProductCard({
   product: FullProduct;
   currency?: string;
 }) {
+  const { data: settings, isPending: settingsPending } = useSettings();
+  const showPrice = pricesShown(settings, product);
   const variants = publicVariants(product);
   const from = startingPrice(product);
   const availability = productAvailability(product);
@@ -57,7 +61,7 @@ export function ProductCard({
           {product.is_best_seller && <Badge variant="secondary">الأكثر مبيعًا</Badge>}
         </div>
 
-        {discount > 0 && (
+        {showPrice && discount > 0 && (
           <span className="absolute end-2 top-2 rounded-md bg-destructive px-2 py-1 text-xs font-bold text-destructive-foreground sm:end-3 sm:top-3">
             خصم {discount}%
           </span>
@@ -91,7 +95,7 @@ export function ProductCard({
 
         <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 pt-2">
           <div className="min-w-0">
-            {product.price_hidden || from === null ? (
+            {settingsPending ? null : !showPrice || from === null ? (
               <span className="text-sm font-semibold text-primary">اتصل بنا لمعرفة السعر</span>
             ) : (
               <>

@@ -72,22 +72,22 @@ function AdminInquiries() {
       {isLoading ? (
         <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
       ) : !inquiries?.length ? (
-        <p className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
+        <p className="surface-card p-6 text-sm text-muted-foreground">
           لا توجد استفسارات حتى الآن.
         </p>
       ) : (
         <div className="space-y-4">
           {inquiries.map((q) => (
-            <div key={q.id} className="rounded-lg border border-border bg-card p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
+            <div key={q.id} className="surface-card p-4 sm:p-5">
+              <div className="grid gap-3 sm:flex sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className="font-bold text-foreground">{q.customer_name}</p>
                     <Badge variant={q.kind === "شكوى" ? "destructive" : "secondary"}>
                       {q.kind ?? "استفسار"}
                     </Badge>
                   </div>
-                  <p className="text-sm text-muted-foreground" dir="ltr">
+                  <p className="break-all text-end text-sm text-muted-foreground" dir="ltr">
                     {q.phone}
                     {q.email ? ` · ${q.email}` : ""}
                   </p>
@@ -100,7 +100,7 @@ function AdminInquiries() {
                     value={q.status}
                     onValueChange={(status) => setStatus.mutate({ id: q.id, status })}
                   >
-                    <SelectTrigger className="w-36">
+                    <SelectTrigger aria-label="حالة الاستفسار" className="min-w-0 flex-1 bg-card sm:w-36 sm:flex-none">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -111,12 +111,12 @@ function AdminInquiries() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Button variant="outline" size="icon" asChild>
+                  <Button variant="outline" size="icon" className="shrink-0" asChild>
                     <a href={`tel:${q.phone}`} aria-label="اتصال">
                       <Phone className="size-4" />
                     </a>
                   </Button>
-                  <Button variant="outline" size="icon" asChild>
+                  <Button variant="outline" size="icon" className="shrink-0" asChild>
                     <a
                       href={`https://wa.me/${(q.whatsapp ?? q.phone).replace(/\D/g, "")}`}
                       target="_blank"
@@ -130,10 +130,11 @@ function AdminInquiries() {
                     variant="ghost"
                     size="icon"
                     aria-label="حذف"
+                    className="shrink-0"
                     title="حذف هذا الاستفسار؟"
                     onConfirm={() => remove.mutate(q.id)}
                   >
-                    <Trash className="size-4" />
+                    <Trash className="text-destructive" />
                   </ConfirmButton>
                 </div>
               </div>

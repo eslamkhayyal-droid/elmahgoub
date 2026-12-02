@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChatText, Eye, GridFour, Package } from "@phosphor-icons/react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { Button } from "@/components/ui/button";
 import { useCategories, useProducts } from "@/hooks/useSite";
 import { fetchAnalyticsSummary, fetchInquiries } from "@/lib/admin";
 import { productAvailability } from "@/lib/pricing";
@@ -51,9 +52,9 @@ function AdminOverview() {
 
   return (
     <AdminShell title="نظرة عامة" description="ملخص سريع لحالة الموقع.">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-lg border border-border bg-card p-5">
+          <div key={s.label} className="surface-card p-4 sm:p-5">
             <s.icon className="size-5 text-primary" />
             <p className="mt-3 text-2xl font-bold text-foreground">{s.value}</p>
             <p className="text-sm text-muted-foreground">{s.label}</p>
@@ -61,7 +62,7 @@ function AdminOverview() {
         ))}
       </div>
 
-      <div className="rounded-lg border border-border bg-card p-5 text-sm">
+      <div className="surface-card p-4 text-sm sm:p-5">
         <p className="font-bold text-foreground">تنبيهات</p>
         <p className="mt-2 text-muted-foreground">
           {outOfStock
@@ -70,19 +71,19 @@ function AdminOverview() {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Link
-          to="/admin/products"
-          className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-        >
-          إدارة المنتجات
-        </Link>
-        <Link
-          to="/admin/inquiries"
-          className="inline-flex items-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
-        >
-          مراجعة الاستفسارات
-        </Link>
+      <div className="grid gap-2 sm:flex">
+        <Button asChild>
+          <Link to="/admin/products">
+            <Package />
+            إدارة المنتجات
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/admin/inquiries">
+            <ChatText />
+            مراجعة الاستفسارات
+          </Link>
+        </Button>
       </div>
     </AdminShell>
   );

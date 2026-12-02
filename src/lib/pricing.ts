@@ -81,6 +81,18 @@ export function discountPercent(v: Variant) {
   return 0;
 }
 
+/**
+ * Prices are public only when the site-wide switch is on and the product does
+ * not hide its own. Unloaded settings count as hidden so a price never flashes.
+ */
+export function pricesShown(
+  settings: { show_prices?: boolean | null } | null | undefined,
+  product?: { price_hidden?: boolean | null } | null,
+) {
+  if (!settings || settings.show_prices === false) return false;
+  return !product?.price_hidden;
+}
+
 export function publicVariants(p: Pick<FullProduct, "product_variants">) {
   return (p.product_variants ?? []).filter((v) => v.active);
 }

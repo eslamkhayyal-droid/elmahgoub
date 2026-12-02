@@ -162,7 +162,7 @@ function CategoryForm({
   saving: boolean;
 }) {
   return (
-    <div className="grid gap-4 rounded-lg border border-border bg-card p-5 md:grid-cols-2">
+    <div className="surface-card grid gap-4 p-4 sm:p-5 md:grid-cols-2">
       <div className="space-y-2">
         <Label>الاسم</Label>
         <Input value={draft.name} onChange={(e) => onChange({ name: e.target.value })} />
@@ -199,11 +199,11 @@ function CategoryForm({
           onChange={(e) => onChange({ sort_order: Number(e.target.value) })}
         />
       </div>
-      <div className="flex items-center gap-3">
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg bg-secondary px-3 text-sm font-medium text-foreground">
+        ظاهر في الموقع
         <Switch checked={draft.active} onCheckedChange={(v) => onChange({ active: v })} />
-        <span className="text-sm text-muted-foreground">ظاهر في الموقع</span>
-      </div>
-      <div className="flex items-center justify-end gap-2">
+      </label>
+      <div className="flex items-center justify-end gap-2 *:flex-1 sm:*:flex-none">
         {onCancel ? (
           <Button variant="ghost" onClick={onCancel}>
             إلغاء

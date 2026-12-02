@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCategories, useProducts, useSettings } from "@/hooks/useSite";
-import { productAvailability, publicVariants, startingPrice } from "@/lib/pricing";
+import { pricesShown, productAvailability, publicVariants, startingPrice } from "@/lib/pricing";
 
 type Search = {
   q?: string | undefined;
@@ -63,6 +63,7 @@ function ProductsPage() {
   const { data: products, isLoading } = useProducts();
 
   const currency = settings?.currency ?? "جنيه";
+  const showPrices = pricesShown(settings);
 
   const setParam = (key: keyof Search, value: string | undefined) =>
     navigate({
@@ -94,10 +95,11 @@ function ProductsPage() {
       list = list.filter((p) => productAvailability(p) === search.availability);
     if (search.badge === "new") list = list.filter((p) => p.is_new);
     if (search.badge === "best") list = list.filter((p) => p.is_best_seller);
-    if (search.max)
+    if (showPrices && search.max)
       list = list.filter((p) => (startingPrice(p) ?? Infinity) <= (search.max as number));
 
-    const sort = search.sort ?? "newest";
+    const requested = search.sort ?? "newest";
+    const sort = !showPrices && requested.startsWith("price_") ? "newest" : requested;
     list.sort((a, b) => {
       if (sort === "price_asc") return (startingPrice(a) ?? 0) - (startingPrice(b) ?? 0);
       if (sort === "price_desc") return (startingPrice(b) ?? 0) - (startingPrice(a) ?? 0);
@@ -106,7 +108,7 @@ function ProductsPage() {
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
     return list;
-  }, [products, search]);
+  }, [products, search, showPrices]);
 
   return (
     <SiteShell>
@@ -189,16 +191,18 @@ function ProductsPage() {
             </Select>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="max">أقصى سعر ({currency})</Label>
-            <Input
-              id="max"
-              type="number"
-              min={0}
-              defaultValue={search.max ?? ""}
-              onChange={(e) => setParam("max", e.target.value || undefined)}
-            />
-          </div>
+          {showPrices && (
+            <div className="space-y-1.5">
+              <Label htmlFor="max">أقصى سعر ({currency})</Label>
+              <Input
+                id="max"
+                type="number"
+                min={0}
+                defaultValue={search.max ?? ""}
+                onChange={(e) => setParam("max", e.target.value || undefined)}
+              />
+            </div>
+          )}
 
           <Button
             variant="outline"
@@ -215,15 +219,25 @@ function ProductsPage() {
               {filtered.length} منتج
             </p>
             <div className="w-48">
-              <Select value={search.sort ?? "newest"} onValueChange={(v) => setParam("sort", v)}>
+              <Select
+                value={
+                  !showPrices && (search.sort ?? "").startsWith("price_")
+                    ? "newest"
+                    : (search.sort ?? "newest")
+                }
+                onValueChange={(v) => setParam("sort", v)}>
                 <SelectTrigger aria-label="ترتيب">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="best">الأكثر مبيعًا</SelectItem>
                   <SelectItem value="newest">الأحدث</SelectItem>
-                  <SelectItem value="price_asc">السعر: من الأقل للأعلى</SelectItem>
-                  <SelectItem value="price_desc">السعر: من الأعلى للأقل</SelectItem>
+                  {showPrices && (
+                    <>
+                      <SelectItem value="price_asc">السعر: من الأقل للأعلى</SelectItem>
+                      <SelectItem value="price_desc">السعر: من الأعلى للأقل</SelectItem>
+                    </>
+                  )}
                   <SelectItem value="name">الاسم</SelectItem>
                 </SelectContent>
               </Select>

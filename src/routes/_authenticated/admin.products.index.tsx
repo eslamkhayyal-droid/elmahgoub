@@ -2,11 +2,13 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Copy, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
+import { Copy, MagnifyingGlass, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { MediaImage } from "@/components/site/MediaImage";
+import type { FullProduct } from "@/lib/catalog";
 import { Switch } from "@/components/ui/switch";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { useCategories, useProducts, useSettings } from "@/hooks/useSite";
@@ -48,6 +50,42 @@ function AdminProducts() {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["products"] });
 
+  async function toggleActive(p: FullProduct, active: boolean) {
+    try {
+      await updateProduct(p.id, { active });
+      await refresh();
+      toast.success(active ? "المنتج ظاهر للعملاء" : "تم إخفاء المنتج");
+    } catch (err) {
+      toast.error("تعذّر تغيير الحالة", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
+  }
+
+  async function duplicate(p: FullProduct) {
+    try {
+      await duplicateProduct(p);
+      await refresh();
+      toast.success("تم نسخ المنتج");
+    } catch (err) {
+      toast.error("تعذّر النسخ", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
+  }
+
+  async function remove(p: FullProduct) {
+    try {
+      await deleteProduct(p.id);
+      await refresh();
+      toast.success("تم الحذف");
+    } catch (err) {
+      toast.error("تعذّر الحذف", {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
+  }
+
   async function addProduct() {
     setBusy(true);
     try {
@@ -76,130 +114,167 @@ function AdminProducts() {
       description="كل منتج يمكن أن يحتوي أكثر من وزن بسعر وحالة توفر مستقلة."
       actions={
         <Button onClick={addProduct} disabled={busy}>
-          <Plus className="size-4" />
+          <Plus />
           منتج جديد
         </Button>
       }
     >
-      <Input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="بحث بالاسم…"
-        className="max-w-xs bg-card"
-      />
+      <div className="relative sm:max-w-xs">
+        <MagnifyingGlass className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="بحث بالاسم…"
+          aria-label="بحث بالاسم"
+          className="bg-card ps-9"
+        />
+      </div>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">جارٍ التحميل…</p>
+      ) : !list.length ? (
+        <p className="surface-card p-8 text-center text-sm text-muted-foreground">
+          لا توجد منتجات.
+        </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className="w-full text-right text-sm">
-            <thead className="border-b border-border text-muted-foreground">
-              <tr>
-                <th className="p-3 font-semibold">المنتج</th>
-                <th className="p-3 font-semibold">القسم</th>
-                <th className="p-3 font-semibold">الأوزان</th>
-                <th className="p-3 font-semibold">يبدأ من</th>
-                <th className="p-3 font-semibold">الحالة</th>
-                <th className="p-3" />
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((p) => (
-                <tr key={p.id} className="border-b border-border/60 last:border-0">
-                  <td className="p-3 font-semibold text-foreground">
-                    {p.name}
-                    {!p.active ? (
-                      <Badge variant="outline" className="ms-2">
-                        مخفي
-                      </Badge>
-                    ) : null}
-                  </td>
-                  <td className="p-3 text-muted-foreground">{p.categories?.name ?? "—"}</td>
-                  <td className="p-3 text-muted-foreground">
-                    {p.product_variants?.length ?? 0}
-                  </td>
-                  <td className="p-3 text-muted-foreground">
-                    {formatPrice(startingPrice(p), currency)}
-                  </td>
-                  <td className="p-3 text-muted-foreground">
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={p.active}
-                        aria-label="ظاهر في الموقع"
-                        onCheckedChange={async (v) => {
-                          try {
-                            await updateProduct(p.id, { active: v });
-                            await refresh();
-                            toast.success(v ? "المنتج ظاهر للعملاء" : "تم إخفاء المنتج");
-                          } catch (err) {
-                            toast.error("تعذّر تغيير الحالة", {
-                              description: err instanceof Error ? err.message : undefined,
-                            });
-                          }
-                        }}
-                      />
-                      <span>{AVAILABILITY_LABEL[productAvailability(p)]}</span>
-                    </div>
-                  </td>
-                  <td className="p-3">
-                    <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" asChild aria-label="تعديل">
-                        <Link to="/admin/products/$id" params={{ id: p.id }}>
-                          <PencilSimple className="size-4" />
-                        </Link>
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="نسخة"
-                        onClick={async () => {
-                          try {
-                            await duplicateProduct(p);
-                            await refresh();
-                            toast.success("تم نسخ المنتج");
-                          } catch (err) {
-                            toast.error("تعذّر النسخ", {
-                              description: err instanceof Error ? err.message : undefined,
-                            });
-                          }
-                        }}
-                      >
-                        <Copy className="size-4" />
-                      </Button>
-                      <ConfirmButton
-                        variant="ghost"
-                        size="icon"
-                        aria-label="حذف"
-                        title={`حذف «${p.name}» نهائيًا؟`}
-                        description="سيتم حذف المنتج وكل أوزانه وصوره ولا يمكن التراجع."
-                        onConfirm={async () => {
-                          try {
-                            await deleteProduct(p.id);
-                            await refresh();
-                            toast.success("تم الحذف");
-                          } catch (err) {
-                            toast.error("تعذّر الحذف", {
-                              description: err instanceof Error ? err.message : undefined,
-                            });
-                          }
-                        }}
-                      >
-                        <Trash className="size-4 text-destructive" />
-                      </ConfirmButton>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {!list.length ? (
+        <>
+          {/* Phones and small tablets: one card per product. */}
+          <ul className="space-y-3 md:hidden">
+            {list.map((p) => (
+              <li key={p.id} className="surface-card space-y-3 p-3">
+                <div className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3">
+                  <MediaImage
+                    src={p.product_images?.[0]?.image_url ?? null}
+                    alt=""
+                    className="size-16 rounded-lg bg-secondary object-cover"
+                  />
+                  <div className="min-w-0 space-y-1">
+                    <p className="line-clamp-2 text-base font-bold leading-snug text-foreground">
+                      {p.name}
+                    </p>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {p.categories?.name ?? "بدون قسم"} · {p.product_variants?.length ?? 0} وزن
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {AVAILABILITY_LABEL[productAvailability(p)]} · يبدأ من{" "}
+                      {formatPrice(startingPrice(p), currency)}
+                    </p>
+                  </div>
+                </div>
+
+                <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg bg-secondary px-3 text-sm font-medium text-foreground">
+                  {p.active ? "ظاهر في الموقع" : "مخفي من الموقع"}
+                  <Switch
+                    checked={p.active}
+                    aria-label={`إظهار ${p.name} في الموقع`}
+                    onCheckedChange={(v) => toggleActive(p, v)}
+                  />
+                </label>
+
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2">
+                  <Button variant="outline" asChild>
+                    <Link to="/admin/products/$id" params={{ id: p.id }}>
+                      <PencilSimple />
+                      تعديل
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`نسخ ${p.name}`}
+                    onClick={() => duplicate(p)}
+                  >
+                    <Copy />
+                  </Button>
+                  <ConfirmButton
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`حذف ${p.name}`}
+                    title={`حذف «${p.name}» نهائيًا؟`}
+                    description="سيتم حذف المنتج وكل أوزانه وصوره ولا يمكن التراجع."
+                    onConfirm={() => remove(p)}
+                  >
+                    <Trash className="text-destructive" />
+                  </ConfirmButton>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {/* Wider screens: table. */}
+          <div className="surface-card hidden overflow-x-auto md:block">
+            <table className="w-full text-right text-sm">
+              <thead className="border-b border-border text-muted-foreground">
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                    لا توجد منتجات.
-                  </td>
+                  <th className="p-3 font-semibold">المنتج</th>
+                  <th className="p-3 font-semibold">القسم</th>
+                  <th className="p-3 font-semibold">الأوزان</th>
+                  <th className="p-3 font-semibold">يبدأ من</th>
+                  <th className="p-3 font-semibold">الحالة</th>
+                  <th className="p-3" />
                 </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {list.map((p) => (
+                  <tr key={p.id} className="border-b border-border/60 last:border-0">
+                    <td className="p-3 font-semibold text-foreground">
+                      {p.name}
+                      {!p.active ? (
+                        <Badge variant="outline" className="ms-2">
+                          مخفي
+                        </Badge>
+                      ) : null}
+                    </td>
+                    <td className="p-3 text-muted-foreground">{p.categories?.name ?? "—"}</td>
+                    <td className="p-3 text-muted-foreground">
+                      {p.product_variants?.length ?? 0}
+                    </td>
+                    <td className="p-3 text-muted-foreground">
+                      {formatPrice(startingPrice(p), currency)}
+                    </td>
+                    <td className="p-3 text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={p.active}
+                          aria-label="ظاهر في الموقع"
+                          onCheckedChange={(v) => toggleActive(p, v)}
+                        />
+                        <span>{AVAILABILITY_LABEL[productAvailability(p)]}</span>
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      <div className="flex justify-end gap-1">
+                        <Button variant="ghost" size="icon" asChild aria-label="تعديل">
+                          <Link to="/admin/products/$id" params={{ id: p.id }}>
+                            <PencilSimple />
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="نسخة"
+                          onClick={() => duplicate(p)}
+                        >
+                          <Copy />
+                        </Button>
+                        <ConfirmButton
+                          variant="ghost"
+                          size="icon"
+                          aria-label="حذف"
+                          title={`حذف «${p.name}» نهائيًا؟`}
+                          description="سيتم حذف المنتج وكل أوزانه وصوره ولا يمكن التراجع."
+                          onConfirm={() => remove(p)}
+                        >
+                          <Trash className="text-destructive" />
+                        </ConfirmButton>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </AdminShell>
   );

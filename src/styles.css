@@ -245,6 +245,59 @@
   color: var(--color-muted-foreground);
 }
 
+/*
+ * Admin panel only: flat buttons and touch-sized controls on phones and
+ * tablets. Scoped to .admin-ui so customer pages keep their own sizing.
+ */
+.admin-ui [data-variant="default"],
+.admin-ui [data-variant="destructive"] {
+  box-shadow: none;
+}
+
+.admin-ui [data-variant="outline"] {
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+.admin-ui [data-variant="outline"]:hover {
+  background-color: var(--color-secondary);
+  color: var(--color-foreground);
+}
+
+.admin-ui [data-variant="ghost"][data-size="icon"] {
+  background-color: var(--color-secondary);
+}
+
+.admin-ui [data-variant="ghost"][data-size="icon"]:hover {
+  background-color: var(--color-accent);
+}
+
+@media (max-width: 1023px) {
+  .admin-ui [data-size="default"] {
+    height: 2.75rem;
+  }
+
+  .admin-ui [data-size="sm"] {
+    height: 2.5rem;
+    padding-inline: 0.875rem;
+  }
+
+  .admin-ui [data-size="icon"] {
+    height: 2.75rem;
+    width: 2.75rem;
+  }
+
+  .admin-ui input:not([type="file"]),
+  .admin-ui button[role="combobox"] {
+    height: 2.75rem;
+  }
+
+  .admin-ui button[role="combobox"] {
+    font-size: 1rem;
+  }
+}
+
 @keyframes hero-kenburns {
   0% {
     transform: scale(1) translate3d(0, 0, 0);

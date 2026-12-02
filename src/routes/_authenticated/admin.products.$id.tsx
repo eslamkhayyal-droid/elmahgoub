@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CaretRight, Plus, Star, Trash, UploadSimple } from "@phosphor-icons/react";
+import { CaretRight, FloppyDisk, Plus, Star, Trash, UploadSimple } from "@phosphor-icons/react";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { MediaImage } from "@/components/site/MediaImage";
@@ -151,21 +151,22 @@ function ProductEditor() {
       title={draft.name}
       description="البيانات، الأوزان والأسعار، والصور."
       actions={
-        <div className="flex gap-2">
+        <>
           <Button variant="outline" asChild>
             <Link to="/admin/products">
-              <CaretRight className="size-4" />
+              <CaretRight />
               رجوع
             </Link>
           </Button>
           <Button onClick={save} disabled={busy}>
-            حفظ
+            <FloppyDisk />
+            {busy ? "جارٍ الحفظ…" : "حفظ"}
           </Button>
-        </div>
+        </>
       }
     >
       {/* ------------------------------ basic data ------------------------------ */}
-      <section className="space-y-4 rounded-lg border border-border bg-card p-5">
+      <section className="surface-card space-y-4 p-4 sm:p-5">
         <h2 className="text-base font-bold text-foreground">بيانات المنتج</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -252,7 +253,7 @@ function ProductEditor() {
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {(
             [
               ["active", "ظاهر في الموقع"],
@@ -262,9 +263,12 @@ function ProductEditor() {
               ["price_hidden", "إخفاء السعر"],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-3 text-sm text-foreground">
-              <Switch checked={draft[key]} onCheckedChange={(v) => set(key, v)} />
+            <label
+              key={key}
+              className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg bg-secondary px-3 text-sm font-medium text-foreground"
+            >
               {label}
+              <Switch checked={draft[key]} onCheckedChange={(v) => set(key, v)} />
             </label>
           ))}
         </div>
@@ -274,10 +278,10 @@ function ProductEditor() {
       <VariantsSection productId={id} variants={variants} onChange={invalidate} />
 
       {/* --------------------------------- images -------------------------------- */}
-      <section className="space-y-4 rounded-lg border border-border bg-card p-5">
+      <section className="surface-card space-y-4 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-bold text-foreground">الصور</h2>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm font-semibold transition-colors duration-300 ease-brand hover:bg-secondary active:scale-[0.98]">
             <UploadSimple className="size-4" />
             رفع صورة
             <input
@@ -400,7 +404,7 @@ function VariantsSection({
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-border bg-card p-5">
+    <section className="surface-card space-y-4 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-bold text-foreground">الأوزان والأسعار</h2>
         <Button variant="outline" size="sm" onClick={add}>
@@ -414,7 +418,7 @@ function VariantsSection({
           {variants.map((v) => (
             <div
               key={v.id}
-              className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid grid-cols-2 gap-3 rounded-lg border border-border p-3 lg:grid-cols-4"
             >
               <div className="space-y-1.5">
                 <Label>الوزن</Label>
@@ -485,15 +489,15 @@ function VariantsSection({
                   onBlur={(e) => patch(v, { sku: e.target.value || null })}
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="col-span-2 space-y-1.5 lg:col-span-1">
                 <Label>العبوة</Label>
                 <Input
                   defaultValue={v.packaging ?? ""}
                   onBlur={(e) => patch(v, { packaging: e.target.value || null })}
                 />
               </div>
-              <div className="flex items-end justify-between gap-2">
-                <label className="flex items-center gap-2 text-sm">
+              <div className="col-span-2 flex items-end justify-between gap-2 lg:col-span-1">
+                <label className="flex min-h-11 items-center gap-2 text-sm">
                   <Switch
                     checked={v.active}
                     onCheckedChange={(val) => patch(v, { active: val })}
