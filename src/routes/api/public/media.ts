@@ -13,15 +13,15 @@ export const Route = createFileRoute("/api/public/media")({
     handlers: {
       GET: async ({ request }) => {
         const path = new URL(request.url).searchParams.get("path") ?? "";
-        if (!path || path.length > 300 || path.includes("..") || path.startsWith("/")) {
+        if (!path || path.length > 300 || path.includes("..") || path.startsWith("/") || path.startsWith("complaints/")) {
           return new Response("Not found", { status: 404 });
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
         const [images, categories, settings] = await Promise.all([
-          supabaseAdmin.from("product_images").select("id").eq("image_url", path).limit(1),
-          supabaseAdmin.from("categories").select("id").eq("image_url", path).limit(1),
+          supabaseAdmin.from("product_images").select("id, products!inner(active)").eq("image_url", path).eq("products.active", true).limit(1),
+          supabaseAdmin.from("categories").select("id").eq("image_url", path).eq("active", true).limit(1),
           supabaseAdmin.from("site_settings").select("logo_url, favicon_url, hero_content"),
         ]);
 
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/api/public/media")({
           status: 302,
           headers: {
             Location: data.signedUrl,
-            "Cache-Control": `public, max-age=${SIGNED_URL_SECONDS / 2}`,
+            "Cache-Control": "no-store",
           },
         });
       },

@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { Category, FullProduct, Product, SiteSettings, Variant } from "./catalog";
+import { uploadAdminImageFn } from "./media.functions";
+import { MAX_IMAGE_BYTES, validateImage } from "./security";
 
 type Tables = Database["public"]["Tables"];
 
@@ -172,13 +174,12 @@ export type VariantDraft = Partial<Variant> & { product_id: string };
 /* --------------------------------- images --------------------------------- */
 
 export async function uploadMedia(file: File, folder: string) {
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await supabase.storage.from("media").upload(path, file, {
-    cacheControl: "3600",
-    upsert: false,
-  });
-  if (error) throw error;
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("حجم الصورة أكبر من 5 ميجابايت");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  validateImage(bytes, file.type, file.name);
+  let binary = "";
+  for (let i=0; i<bytes.length; i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  const { path } = await uploadAdminImageFn({ data: { folder, filename: file.name, content_type: file.type, data_base64: btoa(binary) } });
   return path;
 }
 
@@ -291,31 +292,6 @@ export async function deleteInquiry(id: string) {
     .maybeSingle();
   if (error) throw error;
   assertChanged(data, "حذف الطلب");
-}
-
-export async function submitInquiry(
-  values: Tables["inquiries"]["Insert"],
-  items: { product_id?: string | null; variant_id?: string | null; product_label?: string | null; quantity: number }[] = [],
-) {
-  const { data, error } = await supabase
-    .from("inquiries")
-    .insert(values)
-    .select("id")
-    .single();
-  if (error) throw error;
-  if (items.length) {
-    const { error: itemsError } = await supabase.from("inquiry_items").insert(
-      items.map((i) => ({
-        inquiry_id: data.id,
-        product_id: i.product_id ?? null,
-        variant_id: i.variant_id ?? null,
-        product_label: i.product_label ?? null,
-        quantity: i.quantity,
-      })),
-    );
-    if (itemsError) throw itemsError;
-  }
-  return data.id;
 }
 
 /* -------------------------------- settings -------------------------------- */

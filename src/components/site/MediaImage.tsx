@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { readAdminImageFn } from "@/lib/media.functions";
 
 /**
  * Resolves an image reference that is either a full URL or a path inside the
@@ -21,8 +22,8 @@ export function useMediaUrl(reference: string | null | undefined) {
       // gateway, which only serves images the storefront displays.
       const { data: sessionData } = await supabase.auth.getSession();
       if (sessionData.session) {
-        const { data } = await supabase.storage.from("media").createSignedUrl(ref, 3600);
-        if (data?.signedUrl) return data.signedUrl;
+        try { return (await readAdminImageFn({ data: { path: ref } })).url; }
+        catch { /* Non-admin signed-in visitors still use the public gateway. */ }
       }
       return `/api/public/media?path=${encodeURIComponent(ref)}`;
     },

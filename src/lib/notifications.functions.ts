@@ -1,25 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { safeNotificationLink } from "./security";
 
 const tokenSchema = z.object({
-  token: z.string().min(1),
-  platform: z.string().default("android"),
-  language: z.string().default("ar"),
+  token: z.string().min(20).max(4096).regex(/^[A-Za-z0-9_:.-]+$/),
+  platform: z.literal("android").default("android"),
+  language: z.enum(["ar", "en"]).default("ar"),
 });
 
 const sendSchema = z.object({
   title: z.string().min(1).max(200),
   body: z.string().min(1).max(500),
-  link: z.string().max(500).optional(),
+  link: z.string().max(500).refine(safeNotificationLink, "الرابط يجب أن يكون داخل الموقع").optional(),
 });
 
 /* ------------------------------------------------------------------ */
 /* Register/update a push token from the Android app                  */
 /* ------------------------------------------------------------------ */
 export const registerPushTokenFn = createServerFn({ method: "POST" })
-  .validator((data: unknown) => tokenSchema.parse(data))
+  .inputValidator((data: unknown) => tokenSchema.parse(data))
   .handler(async ({ data }) => {
+    const { enforceRequestLimit } = await import("./request-limit.server");
+    await enforceRequestLimit("push-register", 20, 3600);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin
@@ -27,14 +30,14 @@ export const registerPushTokenFn = createServerFn({ method: "POST" })
       .upsert(
         {
           token: data.token,
-          platform: data.platform,
-          language: data.language,
+          platform: "android",
+          language: "ar",
           last_seen_at: new Date().toISOString(),
         },
-        { onConflict: "token" },
+        { onConflict: "token", ignoreDuplicates: true },
       );
 
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("تعذّر تسجيل الإشعارات");
     return { ok: true };
   });
 
@@ -43,7 +46,7 @@ export const registerPushTokenFn = createServerFn({ method: "POST" })
 /* ------------------------------------------------------------------ */
 export const sendNotificationFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((data: unknown) => sendSchema.parse(data))
+  .inputValidator((data: unknown) => sendSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -53,6 +56,9 @@ export const sendNotificationFn = createServerFn({ method: "POST" })
     });
     if (!isAdmin) throw new Error("Forbidden");
 
+    const { enforceRequestLimit } = await import("./request-limit.server");
+    await enforceRequestLimit("notification-send", 3, 3600, userId);
+
     const lovableKey = process.env["LOVABLE_API_KEY"];
     const connectionKey = process.env["FIREBASE_MESSAGING_API_KEY"];
     if (!lovableKey || !connectionKey) {
@@ -61,8 +67,8 @@ export const sendNotificationFn = createServerFn({ method: "POST" })
 
     const { data: tokens, error: tokensError } = await supabase
       .from("push_tokens")
-      .select("token");
-    if (tokensError) throw new Error(tokensError.message);
+      .select("token").order("created_at").limit(1000);
+    if (tokensError) throw new Error("تعذّر تحميل أجهزة الإشعارات");
 
     let sent = 0;
     let failed = 0;
@@ -98,7 +104,7 @@ export const sendNotificationFn = createServerFn({ method: "POST" })
       failed_count: failed,
       sent_by: userId,
     });
-    if (logError) throw new Error(logError.message);
+    if (logError) throw new Error("تعذّر حفظ سجل الإشعار");
 
     return { sent, failed };
   });
@@ -119,9 +125,9 @@ export const listNotificationLogsFn = createServerFn({ method: "GET" })
     const { data, error } = await supabase
       .from("notification_logs")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }).limit(100);
 
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("تعذّر تحميل سجل الإشعارات");
     return data ?? [];
   });
 
@@ -174,7 +180,7 @@ async function sendFcmMessage({
 
   if (res.ok) return "sent";
   const errorBody = await res.text();
-  console.error(`FCM send failed [${res.status}]: ${errorBody}`);
+  console.error(`Notification delivery failed [${res.status}]`);
   // 401/403 mean the connection itself is broken, not this device.
   if (res.status === 404 || (res.status === 400 && errorBody.includes("INVALID_ARGUMENT"))) {
     return "stale";

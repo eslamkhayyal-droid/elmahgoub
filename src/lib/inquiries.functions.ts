@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { decodeImage, imageUploadSchema, inquirySchema, validateImage } from "./security";
 
 export const MAX_COMPLAINT_IMAGE_BYTES = 5 * 1024 * 1024;
 export const COMPLAINT_IMAGE_TYPES: Record<string, string> = {
@@ -10,32 +10,11 @@ export const COMPLAINT_IMAGE_TYPES: Record<string, string> = {
 // Only files created by uploadComplaintImageFn may be attached to an inquiry.
 export const COMPLAINT_IMAGE_PATH = /^complaints\/[a-f0-9-]{36}\.(jpg|png|webp)$/;
 
-const itemSchema = z.object({
-  product_id: z.string().uuid().nullable().optional(),
-  variant_id: z.string().uuid().nullable().optional(),
-  product_label: z.string().max(300).nullable().optional(),
-  quantity: z.number().int().min(1).max(9999).default(1),
-});
-
-const payloadSchema = z.object({
-  customer_name: z.string().min(1).max(200),
-  phone: z.string().min(1).max(50),
-  kind: z.string().max(50).default("استفسار"),
-  email: z.string().max(200).nullable().optional(),
-  governorate: z.string().max(100).nullable().optional(),
-  message: z.string().max(5000).nullable().optional(),
-  image_url: z
-    .string()
-    .max(200)
-    .regex(COMPLAINT_IMAGE_PATH)
-    .nullable()
-    .optional(),
-  items: z.array(itemSchema).max(50).default([]),
-});
-
 export const submitInquiryFn = createServerFn({ method: "POST" })
-  .validator((data: unknown) => payloadSchema.parse(data))
+  .inputValidator((data: unknown) => inquirySchema.parse(data))
   .handler(async ({ data }) => {
+    const { enforceRequestLimit } = await import("./request-limit.server");
+    await enforceRequestLimit("inquiry", 5, 600);
     // Guests have no direct write access to these tables: the only way in is
     // this validated function, which writes with the server-side client.
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
@@ -56,7 +35,7 @@ export const submitInquiryFn = createServerFn({ method: "POST" })
       message: values.message ?? null,
       image_url: values.image_url ?? null,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error("تعذّر إرسال الطلب؛ راجع البيانات وحاول مرة أخرى");
 
     if (items.length) {
       const { error: itemsError } = await supabase.from("inquiry_items").insert(
@@ -68,37 +47,22 @@ export const submitInquiryFn = createServerFn({ method: "POST" })
           quantity: i.quantity ?? 1,
         })),
       );
-      if (itemsError) throw new Error(itemsError.message);
+      if (itemsError) {
+        await supabase.from("inquiries").delete().eq("id", inquiryId);
+        throw new Error("تعذّر إرسال الطلب؛ راجع البيانات وحاول مرة أخرى");
+      }
     }
 
     return { id: inquiryId };
   });
 
-const uploadSchema = z.object({
-  content_type: z.string().refine((t) => t in COMPLAINT_IMAGE_TYPES, "نوع الصورة غير مدعوم"),
-  // base64 is ~4/3 of the binary size
-  data_base64: z
-    .string()
-    .min(1)
-    .max(Math.ceil((MAX_COMPLAINT_IMAGE_BYTES * 4) / 3) + 4, "حجم الصورة أكبر من 5 ميجابايت"),
-});
-
 export const uploadComplaintImageFn = createServerFn({ method: "POST" })
-  .validator((data: unknown) => uploadSchema.parse(data))
+  .inputValidator((data: unknown) => imageUploadSchema.parse(data))
   .handler(async ({ data }) => {
-    let bytes: Uint8Array;
-    try {
-      const bin = atob(data.data_base64);
-      bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    } catch {
-      throw new Error("ملف الصورة غير صالح");
-    }
-    if (bytes.length === 0 || bytes.length > MAX_COMPLAINT_IMAGE_BYTES) {
-      throw new Error("حجم الصورة أكبر من 5 ميجابايت");
-    }
-
-    const ext = COMPLAINT_IMAGE_TYPES[data.content_type]!;
+    const { enforceRequestLimit } = await import("./request-limit.server");
+    await enforceRequestLimit("complaint-upload", 10, 3600);
+    const bytes = decodeImage(data.data_base64);
+    const ext = validateImage(bytes, data.content_type, data.filename);
     const path = `complaints/${crypto.randomUUID()}.${ext}`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.storage.from("media").upload(path, bytes, {

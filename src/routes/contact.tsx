@@ -87,7 +87,7 @@ function ContactPage() {
       }
       const b64 = btoa(bin);
       const { path } = await uploadImage({
-        data: { content_type: file.type, data_base64: b64 },
+        data: { filename: file.name, content_type: file.type, data_base64: b64 },
       });
       setImagePreview(`data:${file.type};base64,${b64}`);
       setImagePath(path);
@@ -186,15 +186,15 @@ function ContactPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="name">الاسم *</Label>
-              <Input id="name" name="name" required />
+              <Input id="name" name="name" maxLength={200} required />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="phone">رقم الهاتف *</Label>
-              <Input id="phone" name="phone" inputMode="tel" required />
+              <Input id="phone" name="phone" inputMode="tel" maxLength={50} pattern="[+0-9 ()-]{5,50}" required />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="email">البريد الإلكتروني</Label>
-              <Input id="email" name="email" type="email" />
+              <Input id="email" name="email" type="email" maxLength={200} />
             </div>
             <div className="space-y-1.5">
               <Label>المحافظة</Label>
@@ -217,7 +217,7 @@ function ContactPage() {
             <Label htmlFor="message">
               {kind === "شكوى" ? "تفاصيل الشكوى" : "رسالتك"}
             </Label>
-            <Textarea id="message" name="message" rows={5} />
+            <Textarea id="message" name="message" rows={5} maxLength={5000} />
           </div>
 
           <div className="space-y-2">

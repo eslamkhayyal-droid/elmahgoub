@@ -7,8 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SiteShell } from "@/components/site/SiteShell";
+import { MfaChallenge } from "@/components/admin/MfaSettings";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -22,6 +22,8 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "دخول لوحة تحكم المحجوب" },
       { property: "og:description", content: "لوحة إدارة منتجات المحجوب للألبان." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -32,14 +34,22 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [factorId, setFactorId] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/admin", replace: true });
+      if (data.session) void afterAuth();
     });
   }, [navigate]);
 
   async function afterAuth() {
+    const { data: assurance, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) { toast.error("تعذّر التحقق من الحساب"); return; }
+    if (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+      const { data } = await supabase.auth.mfa.listFactors();
+      const factor = data?.totp[0];
+      if (factor) { setFactorId(factor.id); return; }
+    }
     navigate({ to: "/admin", replace: true });
   }
 
@@ -49,33 +59,10 @@ function AuthPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) {
-      toast.error("تعذّر تسجيل الدخول", { description: error.message });
+      toast.error("تعذّر تسجيل الدخول؛ راجع البريد وكلمة المرور أو حاول بعد قليل");
       return;
     }
     toast.success("تم تسجيل الدخول");
-    await afterAuth();
-  }
-
-  async function signUp(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/auth` },
-    });
-    setBusy(false);
-    if (error) {
-      toast.error("تعذّر إنشاء الحساب", { description: error.message });
-      return;
-    }
-    if (!data.session) {
-      toast.success("تم إنشاء الحساب", {
-        description: "راجع بريدك لتأكيد الحساب ثم سجّل الدخول.",
-      });
-      return;
-    }
-    toast.success("تم إنشاء الحساب وتسجيل الدخول");
     await afterAuth();
   }
 
@@ -90,13 +77,7 @@ function AuthPage() {
             </p>
           </div>
 
-          <Tabs defaultValue="signin">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">تسجيل الدخول</TabsTrigger>
-              <TabsTrigger value="signup">إنشاء حساب</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="signin">
+          {factorId ? <MfaChallenge factorId={factorId} onVerified={() => { navigate({ to: "/admin", replace: true }); }} /> :
               <form className="space-y-4 pt-4" onSubmit={signIn}>
                 <Fields
                   email={email}
@@ -109,26 +90,7 @@ function AuthPage() {
                   دخول
                 </Button>
               </form>
-            </TabsContent>
-
-            <TabsContent value="signup">
-              <form className="space-y-4 pt-4" onSubmit={signUp}>
-                <Fields
-                  email={email}
-                  password={password}
-                  setEmail={setEmail}
-                  setPassword={setPassword}
-                />
-                <Button type="submit" className="w-full" disabled={busy}>
-                  {busy ? <CircleNotch className="size-4 animate-spin" /> : null}
-                  إنشاء حساب
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  أول حساب يتم إنشاؤه يحصل تلقائيًا على صلاحيات المدير.
-                </p>
-              </form>
-            </TabsContent>
-          </Tabs>
+          }
         </div>
       </div>
     </SiteShell>

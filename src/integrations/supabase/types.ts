@@ -448,6 +448,25 @@ export type Database = {
         }
         Relationships: []
       }
+      request_limits: {
+        Row: {
+          expires_at: string
+          hits: number
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          hits?: number
+          subject: string
+        }
+        Update: {
+          expires_at?: string
+          hits?: number
+          subject?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           about_content: string | null
@@ -539,6 +558,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_request_limit: {
+        Args: { p_limit: number; p_seconds: number; p_subject: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { MfaSettings } from "@/components/admin/MfaSettings";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({
@@ -270,6 +271,7 @@ function AdminSettings() {
           />
         </Field>
       </div>
+      <MfaSettings />
     </AdminShell>
   );
 }

@@ -3,10 +3,15 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
-const errorMiddleware = createMiddleware().server(async ({ next }) => {
+const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
+    if (request.method === "POST" || new URL(request.url).pathname.startsWith("/api/public/")) {
+      const { enforceRequestLimit } = await import("./lib/request-limit.server");
+      await enforceRequestLimit(request.method === "POST" ? "public-post" : "public-read", request.method === "POST" ? 60 : 300, 60);
+    }
     return await next();
   } catch (error) {
+    if (error instanceof Response) return error;
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
